@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Ensure leaflet tiles render below canvas overlay */
+.leaflet-tile-pane { z-index: 200 !important; }
+.leaflet-map-pane { z-index: 200 !important; }
+
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+@theme {
+  --color-outline-variant: #3a494b;
+  --color-on-tertiary-fixed: #221b00;
+  --color-surface-container-high: #2a2a2a;
+  --color-on-primary-container: #006a71;
+  --color-surface-variant: #353535;
+  --color-on-secondary-fixed-variant: #454747;
+  --color-surface-tint: #00dbe7;
+  --color-on-primary: #00363a;
+  --color-on-secondary: #2f3131;
+  --color-surface-dim: #131313;
+  --color-on-surface: #e5e2e1;
+  --color-on-tertiary-container: #725e00;
+  --color-surface-bright: #393939;
+  --color-surface-container-highest: #353535;
+  --color-on-tertiary-fixed-variant: #554500;
+  --color-tertiary-fixed-dim: #e8c423;
+  --color-secondary-fixed-dim: #c6c6c7;
+  --color-on-primary-fixed-variant: #004f54;
+  --color-on-surface-variant: #b9cacb;
+  --color-error: #ffb4ab;
+  --color-on-secondary-fixed: #1a1c1c;
+  --color-background: #000000;
+  --color-surface-container: #20201f;
+  --color-surface-container-low: #1c1b1b;
+  --color-on-primary-fixed: #002022;
+  --color-on-background: #e5e2e1;
+  --color-inverse-surface: #e5e2e1;
+  --color-error-container: #93000a;
+  --color-on-secondary-container: #b4b5b5;
+  --color-outline: #849495;
+  --color-primary-fixed-dim: #00dbe7;
+  --color-tertiary-fixed: #ffe173;
+  --color-primary-fixed: #74f5ff;
+  --color-surface: #131313;
+  --color-tertiary-container: #fed83a;
+  --color-tertiary: #fff6e4;
+  --color-inverse-primary: #00696f;
+  --color-primary-container: #00f2ff;
+  --color-inverse-on-surface: #313030;
+  --color-secondary-fixed: #e2e2e2;
+  --color-secondary: #c6c6c7;
+  --color-on-error: #690005;
+  --color-secondary-container: #454747;
+  --color-on-error-container: #ffdad6;
+  --color-on-tertiary: #3b2f00;
+  --color-primary: #e1fdff;
+  --color-surface-container-lowest: #0e0e0e;
+  --radius: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-full: 9999px;
+  --spacing-unit: 4px;
+  --spacing-gutter: 24px;
+  --spacing-margin-desktop: 64px;
+  --spacing-margin-mobile: 20px;
+  --spacing-max-width: 1440px;
+  --font-headline-lg: Inter, sans-serif;
+  --font-label-mono: JetBrains Mono, monospace;
+  --font-body-md: Inter, sans-serif;
+  --font-headline-xl: Inter, sans-serif;
+  --font-headline-lg-mobile: Inter, sans-serif;
+  --font-stats-lg: JetBrains Mono, monospace;
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 1.2;
+  --text-headline-lg--letter-spacing: -0.03em;
+  --text-headline-lg--font-weight: 700;
+  --text-label-mono: 12px;
+  --text-label-mono--line-height: 1;
+  --text-label-mono--letter-spacing: 0.1em;
+  --text-label-mono--font-weight: 500;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 1.6;
+  --text-body-md--letter-spacing: 0em;
+  --text-body-md--font-weight: 400;
+  --text-headline-xl: 48px;
+  --text-headline-xl--line-height: 1.1;
+  --text-headline-xl--letter-spacing: -0.04em;
+  --text-headline-xl--font-weight: 800;
+  --text-headline-lg-mobile: 24px;
+  --text-headline-lg-mobile--line-height: 1.2;
+  --text-headline-lg-mobile--letter-spacing: -0.02em;
+  --text-headline-lg-mobile--font-weight: 700;
+  --text-stats-lg: 40px;
+  --text-stats-lg--line-height: 1;
+  --text-stats-lg--letter-spacing: -0.02em;
+  --text-stats-lg--font-weight: 700;
+}
+
+body {
+  background-color: #000000;
+  color: #e5e2e1;
+  overflow-x: hidden;
+}
+
+/* Tactical HUD Design System */
+.glass-panel {
+  background: rgba(14, 14, 14, 0.6);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 242, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+}
+
+.scanline {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanline::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 2;
+  background-size: 100% 4px, 3px 100%;
+  pointer-events: none;
+  opacity: 0.1;
+}
+
+.glow-cyan {
+  box-shadow: 0 0 10px rgba(0, 242, 255, 0.4);
+  border-color: rgba(0, 242, 255, 0.3) !important;
+}
+
+.glow-red {
+  box-shadow: 0 0 15px rgba(255, 82, 92, 0.5);
+  border-color: rgba(255, 82, 92, 0.4) !important;
+}
+
+.pulse-red {
+  animation: pulse-red-anim 2s infinite;
+}
+
+@keyframes pulse-red-anim {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+}

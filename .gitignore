@@ -1,0 +1,41 @@
+# Cybershield Git Ignore File
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Next.js build and dependencies
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+node_modules/
+
+# Python cache files
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Environments & secrets (CRITICAL: Never upload these!)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+backend/.env
+frontend/.env
+frontend/.env.local
+smart-contract/.env
+smart-contract/build/
+smart-contract/cache/
+
+# Local logs
+*.log

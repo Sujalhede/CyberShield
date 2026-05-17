@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=JetBrains+Mono:wght@100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #000000;
+            color: #e2e2e2;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(0, 242, 255, 0.1);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+        }
+        .glow-red {
+            box-shadow: 0 0 15px rgba(255, 82, 92, 0.3);
+        }
+        .pulse-red {
+            animation: pulse-red 2s infinite;
+        }
+        @keyframes pulse-red {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 82, 92, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(255, 82, 92, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 82, 92, 0); }
+        }
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 242, 255, 0.05) 50%);
+            background-size: 100% 4px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary": "#ffb3b2",
+                      "inverse-surface": "#e2e2e2",
+                      "primary-container": "#00f2ff",
+                      "on-tertiary-fixed": "#23005b",
+                      "secondary-fixed": "#ffdad8",
+                      "error-container": "#93000a",
+                      "surface-container-highest": "#353535",
+                      "surface-dim": "#131313",
+                      "surface-tint": "#00dbe7",
+                      "outline": "#849495",
+                      "background": "#131313",
+                      "surface-variant": "#353535",
+                      "inverse-on-surface": "#303030",
+                      "primary-fixed-dim": "#00dbe7",
+                      "primary-fixed": "#74f5ff",
+                      "on-surface": "#e2e2e2",
+                      "tertiary-fixed": "#e9ddff",
+                      "surface-bright": "#393939",
+                      "inverse-primary": "#00696f",
+                      "secondary-fixed-dim": "#ffb3b2",
+                      "on-error-container": "#ffdad6",
+                      "on-tertiary": "#3c0090",
+                      "on-secondary-container": "#5b000f",
+                      "outline-variant": "#3a494b",
+                      "tertiary-container": "#e3d4ff",
+                      "on-secondary-fixed": "#410008",
+                      "secondary-container": "#ff525c",
+                      "on-primary-container": "#006a71",
+                      "surface-container-high": "#2a2a2a",
+                      "on-background": "#e2e2e2",
+                      "tertiary": "#fcf5ff",
+                      "surface-container-low": "#1b1b1b",
+                      "on-error": "#690005",
+                      "surface-container-lowest": "#0e0e0e",
+                      "surface-container": "#1f1f1f",
+                      "on-surface-variant": "#b9cacb",
+                      "on-tertiary-container": "#7318ff",
+                      "on-secondary-fixed-variant": "#92001e",
+                      "on-secondary": "#680012",
+                      "on-primary-fixed": "#002022",
+                      "tertiary-fixed-dim": "#d1bcff",
+                      "surface": "#131313",
+                      "on-tertiary-fixed-variant": "#5700c9",
+                      "primary": "#e1fdff",
+                      "on-primary": "#00363a",
+                      "error": "#ffb4ab",
+                      "on-primary-fixed-variant": "#004f54"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "16px",
+                      "unit": "4px",
+                      "container-max": "1920px",
+                      "density": "compact",
+                      "margin": "24px"
+              },
+              "fontFamily": {
+                      "body-main": ["Geist"],
+                      "label-caps": ["JetBrains Mono"],
+                      "data-terminal": ["JetBrains Mono"],
+                      "headline-md": ["Geist"],
+                      "display-lg": ["Geist"],
+                      "code-sm": ["JetBrains Mono"]
+              },
+              "fontSize": {
+                      "body-main": ["16px", {"lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400"}],
+                      "label-caps": ["11px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                      "data-terminal": ["14px", {"lineHeight": "1.4", "letterSpacing": "0em", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "code-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="font-body-main text-on-surface selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<header class="bg-background/80 backdrop-blur-3xl font-body-main text-body-main docked full-width top-0 z-50 border-b border-outline-variant/20 shadow-[0_0_15px_rgba(0,242,255,0.1)] flex justify-between items-center w-full px-margin h-16 fixed">
+<div class="flex items-center gap-8">
+<span class="font-headline-md text-primary-container font-black tracking-tighter">CyberShield</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-primary-container border-b-2 border-primary-container pb-1" href="#">Dashboard</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Threat Intelligence</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Network Mapping</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">System Health</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 bg-surface-container px-3 py-1 rounded-full border border-outline-variant/30">
+<div class="w-2 h-2 rounded-full bg-secondary-container pulse-red"></div>
+<span class="font-label-caps text-label-caps text-secondary-container uppercase">Threat Status: High</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant">
+<span class="material-symbols-outlined text-primary-container text-[20px]">sensors</span>
+<span class="font-label-caps text-label-caps">Secure Connection: Active</span>
+<div class="flex items-center gap-2 ml-2">
+<span class="material-symbols-outlined hover:bg-primary-container/10 transition-all duration-300 p-2 rounded-full cursor-pointer">notifications</span>
+<span class="material-symbols-outlined hover:bg-primary-container/10 transition-all duration-300 p-2 rounded-full cursor-pointer">settings</span>
+</div>
+<button class="ml-4 px-4 py-1 border border-primary-container/50 text-primary-container font-label-caps text-label-caps hover:bg-primary-container hover:text-on-primary-container transition-all">Logout</button>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Tactical Control) -->
+<aside class="bg-surface-container-lowest/50 backdrop-blur-2xl text-primary-container font-label-caps text-label-caps docked left-0 h-full w-64 z-40 border-r border-outline-variant/20 flat no shadows flex flex-col h-screen pt-20 fixed">
+<div class="px-6 mb-8">
+<h2 class="font-data-terminal text-primary-container text-lg">Tactical Control</h2>
+<p class="text-on-surface-variant text-[10px] opacity-60">SOC Operator ID: 992-B</p>
+</div>
+<nav class="flex-1">
+<div class="space-y-1">
+<a class="flex items-center gap-3 px-6 py-4 bg-primary-container/10 text-primary-container border-l-4 border-primary-container transition-all duration-200" href="#">
+<span class="material-symbols-outlined">shield_locked</span>
+<span>Deploy Shield</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-4 text-on-surface-variant hover:text-primary-fixed hover:bg-surface-variant/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">radar</span>
+<span>System Scan</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-4 text-on-surface-variant hover:text-primary-fixed hover:bg-surface-variant/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">list_alt</span>
+<span>Threat Logs</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-4 text-on-surface-variant hover:text-primary-fixed hover:bg-surface-variant/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">lock</span>
+<span>Vault</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-4 text-secondary-container hover:bg-secondary-container/10 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">emergency_home</span>
+<span>Emergency Shutdown</span>
+</a>
+</div>
+</nav>
+<div class="p-6">
+<button class="w-full py-4 border border-primary-container bg-primary-container/5 text-primary-container font-label-caps hover:bg-primary-container hover:text-on-primary-container transition-all duration-300 tracking-widest active:scale-95">
+                INITIALIZE PROTOCOL
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-24 px-margin pb-16 min-h-screen space-y-gutter">
+<!-- Hero Stats -->
+<section class="grid grid-cols-1 md:grid-cols-4 gap-gutter">
+<!-- Flow Card -->
+<div class="glass-panel p-6 rounded-lg glow-cyan relative overflow-hidden group">
+<div class="scanline absolute inset-0 pointer-events-none opacity-20"></div>
+<div class="relative z-10">
+<p class="font-label-caps text-on-surface-variant text-[10px] mb-2 uppercase">Total Network Flows</p>
+<div class="flex items-end justify-between">
+<span class="font-display-lg text-primary-container text-4xl">4.2M</span>
+<div class="h-10 w-24 flex items-end gap-1">
+<div class="w-1 bg-primary-container h-1/2"></div>
+<div class="w-1 bg-primary-container h-3/4"></div>
+<div class="w-1 bg-primary-container h-2/3"></div>
+<div class="w-1 bg-primary-container h-full"></div>
+<div class="w-1 bg-primary-container h-4/5"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Malicious Attack Card -->
+<div class="glass-panel p-6 rounded-lg border-secondary-container/30 glow-red relative overflow-hidden">
+<div class="relative z-10">
+<p class="font-label-caps text-secondary text-[10px] mb-2 uppercase">Malicious Attacks</p>
+<div class="flex items-center justify-between">
+<span class="font-display-lg text-secondary-container text-4xl">142</span>
+<span class="material-symbols-outlined text-secondary-container text-3xl pulse-red rounded-full" data-weight="fill">warning</span>
+</div>
+</div>
+</div>
+<!-- Quarantined IPs Card -->
+<div class="glass-panel p-6 rounded-lg relative overflow-hidden">
+<div class="relative z-10">
+<p class="font-label-caps text-on-surface-variant text-[10px] mb-2 uppercase">Quarantined IPs</p>
+<div class="flex items-center justify-between">
+<span class="font-display-lg text-on-surface text-4xl">8,102</span>
+<span class="material-symbols-outlined text-primary-container/50 text-3xl">lock</span>
+</div>
+</div>
+</div>
+<!-- Risk Score Card -->
+<div class="glass-panel p-6 rounded-lg relative overflow-hidden border-outline-variant/50">
+<div class="relative z-10 flex items-center justify-between">
+<div>
+<p class="font-label-caps text-on-surface-variant text-[10px] mb-2 uppercase">System Risk Score</p>
+<span class="font-display-lg text-on-surface text-4xl">24</span>
+</div>
+<div class="relative w-16 h-16">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-variant" cx="32" cy="32" fill="transparent" r="28" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-primary-container" cx="32" cy="32" fill="transparent" r="28" stroke="currentColor" stroke-dasharray="176" stroke-dashoffset="133" stroke-width="4"></circle>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- Central Command -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- CyberMap -->
+<div class="lg:col-span-9 glass-panel rounded-lg h-[500px] relative group overflow-hidden border-primary-container/10">
+<div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=1440&amp;q=80')] bg-cover bg-center grayscale opacity-30 mix-blend-screen" data-alt="A highly detailed global map visualization with glowing data nodes and digital connections, set against a dark, futuristic cybersecurity background with cyan neon accents and complex network patterns."></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+<div class="absolute top-6 left-6 z-20">
+<h3 class="font-headline-md text-primary-container mb-1 uppercase tracking-widest text-sm">Global Threat Vector Map</h3>
+<p class="font-code-sm text-on-surface-variant text-[10px]">Real-time interception feed active...</p>
+</div>
+<!-- Animated Map Elements (Static representation) -->
+<div class="absolute top-1/2 left-1/3 w-3 h-3 bg-secondary-container rounded-full pulse-red shadow-[0_0_15px_rgba(255,82,92,0.8)]"></div>
+<div class="absolute top-1/4 right-1/4 w-2 h-2 bg-primary-container rounded-full shadow-[0_0_10px_#00f2ff]"></div>
+<div class="absolute bottom-6 right-6 flex gap-4 z-20">
+<div class="bg-surface-container-low/80 backdrop-blur-md p-3 border border-outline-variant/30">
+<p class="text-[9px] font-label-caps text-on-surface-variant uppercase">Active Origins</p>
+<p class="text-sm font-data-terminal text-on-surface">Shanghai, CN</p>
+</div>
+<div class="bg-surface-container-low/80 backdrop-blur-md p-3 border border-outline-variant/30">
+<p class="text-[9px] font-label-caps text-on-surface-variant uppercase">Target Node</p>
+<p class="text-sm font-data-terminal text-primary-container">Cloud-Sector-7</p>
+</div>
+</div>
+</div>
+<!-- Side Tactical Controls -->
+<div class="lg:col-span-3 space-y-gutter">
+<div class="glass-panel p-6 rounded-lg h-full flex flex-col justify-between">
+<h3 class="font-headline-md text-on-surface text-lg border-b border-outline-variant/20 pb-4">Zone Analysis</h3>
+<div class="flex-1 py-6 space-y-6">
+<div>
+<div class="flex justify-between text-[10px] font-label-caps text-on-surface-variant mb-2">
+<span>SECURE LOAD</span>
+<span>88%</span>
+</div>
+<div class="h-2 w-full bg-surface-container rounded-full overflow-hidden flex gap-1">
+<div class="h-full bg-primary-container w-1/4"></div>
+<div class="h-full bg-primary-container w-1/4"></div>
+<div class="h-full bg-primary-container w-1/4"></div>
+<div class="h-full bg-surface-variant w-1/4"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[10px] font-label-caps text-on-surface-variant mb-2">
+<span>THREAT DENSITY</span>
+<span>12%</span>
+</div>
+<div class="h-2 w-full bg-surface-container rounded-full overflow-hidden flex gap-1">
+<div class="h-full bg-secondary-container w-1/12"></div>
+<div class="h-full bg-surface-variant w-1/12"></div>
+<div class="h-full bg-surface-variant w-1/12"></div>
+<div class="h-full bg-surface-variant w-9/12"></div>
+</div>
+</div>
+</div>
+<div class="p-4 bg-primary-container/5 border border-primary-container/20 rounded">
+<p class="text-[10px] font-data-terminal leading-tight">
+<span class="text-primary-container">system:</span> AI-Driven threat detection is currently filtering 45.2k packets/sec with 0.002% false positive rate.
+                        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Intelligence Hub -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter h-[400px]">
+<!-- Live Traffic Feed -->
+<div class="glass-panel rounded-lg flex flex-col overflow-hidden">
+<div class="p-4 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-lowest">
+<h3 class="font-label-caps text-xs text-primary-container">Live Traffic Feed</h3>
+<span class="material-symbols-outlined text-xs animate-pulse">refresh</span>
+</div>
+<div class="flex-1 overflow-y-auto p-4 font-data-terminal text-[11px] space-y-1">
+<p class="opacity-80"><span class="text-primary-container">[09:21:44]</span> INBOUND TCP 192.168.1.45 -&gt; 80 <span class="text-primary-container">ALLOW</span></p>
+<p class="text-secondary-container"><span class="text-secondary-container">[09:21:45]</span> DENIED UDP 221.14.9.2 -&gt; 443 <span class="font-bold">SUSPICIOUS_PACKET</span></p>
+<p class="opacity-80"><span class="text-primary-container">[09:21:46]</span> INBOUND TLS 10.0.0.12 -&gt; 22 <span class="text-primary-container">AUTH_OK</span></p>
+<p class="opacity-80"><span class="text-primary-container">[09:21:46]</span> ICMP ECHO 8.8.8.8 <span class="text-primary-container">PASS</span></p>
+<p class="opacity-50"><span class="text-primary-container">[09:21:47]</span> SCANNING PORT 8080... NO_RESP</p>
+<p class="text-secondary-container font-bold italic">[09:21:48] ALERT: BRUTE_FORCE_DETECTED NODE_B4</p>
+<p class="opacity-80"><span class="text-primary-container">[09:21:49]</span> BLOCKING IP 45.12.9.22... DONE</p>
+<p class="opacity-80"><span class="text-primary-container">[09:21:50]</span> INBOUND TCP 192.168.1.101 -&gt; 80 <span class="text-primary-container">ALLOW</span></p>
+<p class="opacity-80"><span class="text-primary-container">[09:21:51]</span> SYSTEM_CLEANUP_INITIATED</p>
+</div>
+</div>
+<!-- Threat Analytics -->
+<div class="glass-panel rounded-lg flex flex-col overflow-hidden">
+<div class="p-4 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-lowest">
+<h3 class="font-label-caps text-xs text-primary-container">Threat Analytics</h3>
+<span class="material-symbols-outlined text-xs">analytics</span>
+</div>
+<div class="flex-1 flex flex-col justify-center items-center p-6 space-y-6">
+<div class="w-full flex justify-around items-end h-32 gap-4">
+<div class="w-full bg-primary-container/20 border-t-2 border-primary-container h-1/2"></div>
+<div class="w-full bg-primary-container/20 border-t-2 border-primary-container h-3/4"></div>
+<div class="w-full bg-secondary-container/40 border-t-2 border-secondary-container h-full"></div>
+<div class="w-full bg-primary-container/20 border-t-2 border-primary-container h-2/3"></div>
+<div class="w-full bg-primary-container/20 border-t-2 border-primary-container h-1/3"></div>
+</div>
+<div class="grid grid-cols-2 gap-4 w-full">
+<div class="text-center">
+<p class="text-3xl font-display-lg text-primary-container">1.2ms</p>
+<p class="text-[9px] font-label-caps text-on-surface-variant">AVG LATENCY</p>
+</div>
+<div class="text-center">
+<p class="text-3xl font-display-lg text-secondary-container">99.8%</p>
+<p class="text-[9px] font-label-caps text-on-surface-variant">BLOCK RATE</p>
+</div>
+</div>
+</div>
+</div>
+<!-- IP Jail -->
+<div class="glass-panel rounded-lg flex flex-col overflow-hidden">
+<div class="p-4 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-lowest">
+<h3 class="font-label-caps text-xs text-primary-container">IP Jail</h3>
+<button class="text-[10px] text-primary-container hover:underline">Clear All</button>
+</div>
+<div class="flex-1 overflow-y-auto">
+<table class="w-full font-data-terminal text-[11px]">
+<thead class="bg-surface-container-low text-on-surface-variant sticky top-0">
+<tr>
+<th class="text-left p-3">Address</th>
+<th class="text-left p-3">Reason</th>
+<th class="text-right p-3">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/10">
+<tr>
+<td class="p-3">103.44.12.9</td>
+<td class="p-3 text-secondary">SQL_INJECT</td>
+<td class="p-3 text-right">
+<button class="px-2 py-1 bg-primary-container/10 text-primary-container hover:bg-primary-container hover:text-black transition-colors">Release</button>
+</td>
+</tr>
+<tr>
+<td class="p-3">182.0.21.101</td>
+<td class="p-3 text-secondary">DDOS_SYN</td>
+<td class="p-3 text-right">
+<button class="px-2 py-1 bg-primary-container/10 text-primary-container hover:bg-primary-container hover:text-black transition-colors">Release</button>
+</td>
+</tr>
+<tr>
+<td class="p-3">45.2.9.22</td>
+<td class="p-3 text-secondary">BOT_SCRAPE</td>
+<td class="p-3 text-right">
+<button class="px-2 py-1 bg-primary-container/10 text-primary-container hover:bg-primary-container hover:text-black transition-colors">Release</button>
+</td>
+</tr>
+<tr>
+<td class="p-3">201.33.1.5</td>
+<td class="p-3 text-secondary">BRUTE_SSH</td>
+<td class="p-3 text-right">
+<button class="px-2 py-1 bg-primary-container/10 text-primary-container hover:bg-primary-container hover:text-black transition-colors">Release</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-background text-primary-container font-code-sm text-code-sm full-width bottom-0 border-t border-outline-variant/10 flat flex justify-between items-center w-full px-margin py-4 fixed z-50">
+<div class="flex items-center gap-4">
+<span class="font-label-caps text-on-surface-variant">© 2024 CYBERSHIELD TACTICAL COMMAND. ALL SYSTEMS OPERATIONAL.</span>
+<div class="flex gap-2 items-center">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="text-[10px] text-primary-container opacity-50 uppercase tracking-widest">Mainframe Link Stable</span>
+</div>
+</div>
+<div class="flex gap-8">
+<a class="text-on-surface-variant hover:text-primary-fixed underline transition-all" href="#">Security Policy</a>
+<a class="text-on-surface-variant hover:text-primary-fixed underline transition-all" href="#">Protocol Documentation</a>
+<a class="text-on-surface-variant hover:text-primary-fixed underline transition-all text-primary-container" href="#">Node Status</a>
+</div>
+</footer>
+</body></html>
