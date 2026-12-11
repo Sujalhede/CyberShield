@@ -16,6 +16,43 @@ interface LiveLogFeedProps {
 }
 
 export default function LiveLogFeed({ logs }: LiveLogFeedProps) {
+  const downloadCSV = () => {
+    if (logs.length === 0) {
+      alert("No logs to export!");
+      return;
+    }
+    const headers = ['Timestamp', 'IP Address', 'Attack Type', 'Risk Score', 'Severity', 'Action Taken', 'Blockchain Tx Hash'];
+    const rows = logs.map(log => {
+      let severity = 'LOW';
+      if (log.risk_score > 70) severity = 'HIGH';
+      else if (log.risk_score > 40) severity = 'MEDIUM';
+      
+      return [
+        log.timestamp || new Date().toISOString(),
+        log.ip,
+        log.label,
+        log.risk_score,
+        severity,
+        log.agent_action?.action || 'None',
+        log.tx_hash || 'None'
+      ];
+    });
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `cybershield_threat_logs_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div style={{
       background: '#0b1121',
@@ -30,15 +67,35 @@ export default function LiveLogFeed({ logs }: LiveLogFeedProps) {
         alignItems: 'center',
         marginBottom: '16px'
       }}>
-        <p style={{
-          color: '#64748b',
-          fontSize: '11px',
-          margin: 0,
-          textTransform: 'uppercase',
-          letterSpacing: '1px'
-        }}>
-          Live Network Log Feed
-        </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+          <p style={{
+            color: '#64748b',
+            fontSize: '11px',
+            margin: 0,
+            textTransform: 'uppercase',
+            letterSpacing: '1px'
+          }}>
+            Live Network Log Feed
+          </p>
+          <button 
+            onClick={downloadCSV}
+            style={{
+              background: '#3b82f620',
+              color: '#60a5fa',
+              border: '1px solid #3b82f650',
+              padding: '4px 8px',
+              borderRadius: '4px',
+              fontSize: '10px',
+              cursor: 'pointer',
+              fontWeight: 'bold',
+              transition: 'all 0.2s'
+            }}
+            onMouseOver={(e) => e.currentTarget.style.background = '#3b82f640'}
+            onMouseOut={(e) => e.currentTarget.style.background = '#3b82f620'}
+          >
+            ↓ EXPORT CSV
+          </button>
+        </div>
         <div style={{
           display: 'flex',
           alignItems: 'center',
