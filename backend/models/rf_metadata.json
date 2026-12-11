@@ -1,0 +1,74 @@
+{
+  "version": "rf_baseline_v1_clean",
+  "trained_at": "2026-12-11T10:27:25Z",
+  "dataset": "data/CICIDS2017.csv",
+  "features": [
+    "Flow_Duration",
+    "Total_Fwd_Packets",
+    "Total_Backward_Packets",
+    "Flow_Bytes/s",
+    "Flow_Packets/s",
+    "Fwd_Packet_Length_Max",
+    "Bwd_Packet_Length_Max",
+    "Flow_IAT_Mean",
+    "Fwd_IAT_Mean",
+    "Active_Mean",
+    "Idle_Mean"
+  ],
+  "classes": [
+    "BENIGN",
+    "Bot",
+    "BruteForce",
+    "DDoS",
+    "PortScan",
+    "WebAttack"
+  ],
+  "holdout_accuracy": 1.0,
+  "holdout_macro_f1": 1.0,
+  "reference_stats": {
+    "Flow_Duration": {
+      "mean": 135016.927605114,
+      "std": 157174.72800561372
+    },
+    "Total_Fwd_Packets": {
+      "mean": 2825.1378484921343,
+      "std": 9101.34495218208
+    },
+    "Total_Backward_Packets": {
+      "mean": 607.4821642030942,
+      "std": 1845.528124299838
+    },
+    "Flow_Bytes/s": {
+      "mean": 54410.48305717883,
+      "std": 178093.98636558602
+    },
+    "Flow_Packets/s": {
+      "mean": 608.9372739104956,
+      "std": 1825.8456525594192
+    },
+    "Fwd_Packet_Length_Max": {
+      "mean": 556.5221111584253,
+      "std": 471.25726402210216
+    },
+    "Bwd_Packet_Length_Max": {
+      "mean": 408.82045023007225,
+      "std": 400.6125845159279
+    },
+    "Flow_IAT_Mean": {
+      "mean": 26148.29741902523,
+      "std": 31748.287885953698
+    },
+    "Fwd_IAT_Mean": {
+      "mean": 23301.715723535366,
+      "std": 28610.232778972564
+    },
+    "Active_Mean": {
+      "mean": 13632.203703798816,
+      "std": 15564.293481119506
+    },
+    "Idle_Mean": {
+      "mean": 129993.52588349204,
+      "std": 160350.05760691295
+    }
+  }
+}

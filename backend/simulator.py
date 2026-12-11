@@ -181,9 +181,19 @@ async def simulate():
                     json=flow,
                     headers=headers
                 )
-                result = response.json()
                 count += 1
+                
+                if response.status_code == 403:
+                    print(
+                        f"[{count:04d}] [BLOCKED] | "
+                        f"IP: {flow['ip']:<15} | "
+                        f"Status: QUARANTINED (IP Jail Drop) | "
+                        f"Action: FIREWALL DROP Subsequent Traffic",
+                        flush=True
+                    )
+                    continue
 
+                result = response.json()
                 # Print to terminal
                 status = "[ATTACK]" if result.get('is_attack') else "[BENIGN]"
                 print(

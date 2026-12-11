@@ -145,6 +145,9 @@ class SimulationEngine:
                     "Idle_Mean": profile["Idle_Mean"],
                 }
 
+                if attack_type != "BENIGN":
+                    flow["force_attack_label"] = attack_type
+
                 if self.callback:
                     await self.callback(flow)
             except Exception as e:

@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 interface JailIP {
   ip: string;
   reason: string;
+  expires_at?: string | null;
 }
 
 export default function IPJail() {
@@ -66,7 +67,10 @@ export default function IPJail() {
               jail.map((item, i) => (
                 <tr key={i} className="hover:bg-white/5 transition-colors">
                   <td className="p-3 text-primary-container font-bold">{item.ip}</td>
-                  <td className="p-3 text-secondary uppercase text-[10px]">{item.reason}</td>
+                  <td className="p-3 text-secondary uppercase text-[10px]">
+                    {item.reason}
+                    {item.expires_at ? ` · expires ${new Date(item.expires_at).toLocaleTimeString()}` : ''}
+                  </td>
                   <td className="p-3 text-right">
                     <button 
                       onClick={() => handleUnban(item.ip)}

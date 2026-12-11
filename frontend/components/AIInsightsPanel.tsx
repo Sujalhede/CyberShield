@@ -75,8 +75,13 @@ function ThreatReasonCard({ log, index }: { log: InsightLog; index: number }) {
   ] : ['Traffic matches normal baseline behaviour'];
   const defaultActions = log.is_attack ? ['Monitor source IP for further activity', 'Review system logs', 'Update threat signatures'] : ['No action required'];
 
-  const reasons = log.explanation?.length ? log.explanation : defaultExplanations;
-  const actions = log.suggested_action?.length ? log.suggested_action : defaultActions;
+  const reasons = Array.isArray(log.explanation) 
+    ? log.explanation 
+    : (typeof log.explanation === 'string' && log.explanation ? [log.explanation] : defaultExplanations);
+
+  const actions = Array.isArray(log.suggested_action)
+    ? log.suggested_action
+    : (typeof log.suggested_action === 'string' && log.suggested_action ? [log.suggested_action] : defaultActions);
 
   return (
     <div

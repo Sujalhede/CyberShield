@@ -1,0 +1,31 @@
+{
+    "feature_count": 13,
+    "class_names": [
+        "Benign",
+        "DDoS attacks-LOIC-HTTP",
+        "DoS attacks-GoldenEye",
+        "DoS attacks-Slowloris",
+        "Brute Force -Web",
+        "Brute Force -XSS",
+        "SQL Injection",
+        "Infilteration",
+        "Bot",
+        "FTP-BruteForce",
+        "SSH-Bruteforce"
+    ],
+    "threshold_values": {
+        "Benign": 0.5,
+        "DDoS attacks-LOIC-HTTP": 0.7,
+        "DoS attacks-GoldenEye": 0.65,
+        "DoS attacks-Slowloris": 0.65,
+        "Brute Force -Web": 0.75,
+        "Brute Force -XSS": 0.75,
+        "SQL Injection": 0.8,
+        "Infilteration": 0.7,
+        "Bot": 0.72,
+        "FTP-BruteForce": 0.68,
+        "SSH-Bruteforce": 0.68
+    },
+    "training_date": "2026-05-21T19:49:14.501657",
+    "dataset_used": "CSE-CIC-IDS2018"
+}

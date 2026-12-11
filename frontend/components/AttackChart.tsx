@@ -15,15 +15,19 @@ interface Log {
 
 interface AttackChartProps {
   logs: Log[];
+  totalLogs?: number;
 }
 
 const ATTACK_COLORS: Record<string, { bar: string; glow: string; text: string }> = {
-  DDoS:       { bar: '#ff4444', glow: 'rgba(255,68,68,0.4)',   text: '#ff7777' },
-  BruteForce: { bar: '#ff9900', glow: 'rgba(255,153,0,0.4)',   text: '#ffbb44' },
-  PortScan:   { bar: '#00f2ff', glow: 'rgba(0,242,255,0.4)',   text: '#66f7ff' },
-  Bot:        { bar: '#a855f7', glow: 'rgba(168,85,247,0.4)',  text: '#c084fc' },
-  WebAttack:  { bar: '#22c55e', glow: 'rgba(34,197,94,0.4)',   text: '#4ade80' },
-  BENIGN:     { bar: '#334155', glow: 'rgba(51,65,85,0.3)',    text: '#64748b' },
+  DDoS:          { bar: '#ff4444', glow: 'rgba(255,68,68,0.4)',   text: '#ff7777' },
+  BruteForce:    { bar: '#ff9900', glow: 'rgba(255,153,0,0.4)',   text: '#ffbb44' },
+  PortScan:      { bar: '#00f2ff', glow: 'rgba(0,242,255,0.4)',   text: '#66f7ff' },
+  Bot:           { bar: '#a855f7', glow: 'rgba(168,85,247,0.4)',  text: '#c084fc' },
+  WebAttack:     { bar: '#22c55e', glow: 'rgba(34,197,94,0.4)',   text: '#4ade80' },
+  SQLi:          { bar: '#f43f5e', glow: 'rgba(244,63,94,0.4)',   text: '#fb7185' },
+  XSS:           { bar: '#ec4899', glow: 'rgba(236,72,153,0.4)',  text: '#f472b6' },
+  PathTraversal: { bar: '#d946ef', glow: 'rgba(217,70,239,0.4)',  text: '#e879f9' },
+  BENIGN:        { bar: '#334155', glow: 'rgba(51,65,85,0.3)',    text: '#64748b' },
 };
 
 const CustomTooltip = ({ active, payload, label }: any) => {
@@ -48,31 +52,62 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-export default function AttackChart({ logs }: AttackChartProps) {
+export default function AttackChart({ logs, totalLogs = 0 }: AttackChartProps) {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const attackLogs = logs.filter(l => l.is_attack);
-  const totalLogs = logs.length;
 
   // Count each attack type from real logs
   const data = useMemo(() => {
     const counts: Record<string, number> = {};
     attackLogs.forEach(l => {
+      let key = l.label || 'Unknown';
+      
+      // Group unknown zero-days under 'Unknown'
+      if (key.includes('Unknown')) key = 'Unknown';
+      
+      if (!(key in counts)) {
+        counts[key] = 0;
+      }
+      counts[key] += 1;
+    });
+    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+  }, [logs]);
+
+  const totalFlowsCount = totalLogs > 0 ? totalLogs : (logs.length || 1);
+  const blockRate = totalFlowsCount > 0 ? ((attackLogs.length / totalFlowsCount) * 100).toFixed(1) : '0.0';
+  
+  const topThreat = useMemo(() => {
+    if (attackLogs.length === 0) return 'NONE';
+    const counts: Record<string, number> = {};
+    attackLogs.forEach(l => {
       const key = l.label || 'Unknown';
       counts[key] = (counts[key] || 0) + 1;
     });
-    return Object.entries(counts)
-      .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 6);
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'NONE';
   }, [logs]);
 
-  const blockRate = totalLogs > 0 ? ((attackLogs.length / totalLogs) * 100).toFixed(1) : '0.0';
-  const topThreat = data[0]?.name || 'NONE';
   const topThreatColor = ATTACK_COLORS[topThreat]?.text || '#64748b';
   const avgRisk = attackLogs.length > 0
     ? (attackLogs.reduce((s, l) => s + l.risk_score, 0) / attackLogs.length).toFixed(0)
     : '0';
 
-  const isEmpty = data.length === 0;
+  const isEmpty = attackLogs.length === 0;
+
+  if (!mounted) {
+    return (
+      <div style={{
+        background: 'linear-gradient(180deg, rgba(0,10,20,0.97) 0%, rgba(0,5,15,0.99) 100%)',
+        border: '1px solid rgba(0,242,255,0.12)',
+        borderRadius: '8px',
+        height: '100%',
+        minHeight: '340px',
+      }} />
+    );
+  }
 
   return (
     <div style={{
@@ -116,7 +151,7 @@ export default function AttackChart({ logs }: AttackChartProps) {
       </div>
 
       {/* Chart */}
-      <div style={{ flex: 1, padding: '16px 8px 0 8px', minHeight: '160px' }}>
+      <div style={{ height: '170px', position: 'relative', padding: '16px 8px 0 8px' }}>
         {isEmpty ? (
           <div style={{
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -128,7 +163,7 @@ export default function AttackChart({ logs }: AttackChartProps) {
             </p>
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height={160}>
+          <ResponsiveContainer width="100%" height={150} minWidth={0}>
             <BarChart data={data} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke="rgba(0,242,255,0.05)" />
               <XAxis

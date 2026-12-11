@@ -1,0 +1,16 @@
+__pycache__
+.pytest_cache
+*.pyc
+*.pyo
+venv
+env
+.env
+cybershield.db
+data/
+# Ignore training scripts so the image is leaner
+train_*.py
+generate_*.py
+evaluate_*.py
+model_training.py
+preprocessing.py
+preprocess_ids2018.py

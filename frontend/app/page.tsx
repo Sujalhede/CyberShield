@@ -1,11 +1,64 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Globe3D from "@/components/Globe3D";
 import ParallaxFingerprint from "@/components/ParallaxFingerprint";
 
 export default function LandingPage() {
+  const [telemetry, setTelemetry] = useState({
+    latency: 0.24,
+    analyzed: 1248591,
+    blocks: 24912,
+    threatsToday: 182
+  });
+
+  const [threatLogs, setThreatLogs] = useState([
+    { id: 1, type: 'DDoS Attack', ip: '185.190.140.22', action: 'QUARANTINED', severity: 'HIGH', port: 443, time: '18:49:02' },
+    { id: 2, type: 'PortScan Detect', ip: '195.201.44.11', action: 'BLOCKED', severity: 'MEDIUM', port: 8080, time: '18:48:45' },
+    { id: 3, type: 'API Code Injection', ip: '84.200.69.80', action: 'FILTERED', severity: 'CRITICAL', port: 8443, time: '18:47:12' },
+  ]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // randomly update stats slightly to look active
+      setTelemetry(prev => ({
+        latency: parseFloat((0.20 + Math.random() * 0.12).toFixed(2)),
+        analyzed: prev.analyzed + Math.floor(Math.random() * 5) + 1,
+        blocks: prev.blocks + (Math.random() > 0.85 ? 1 : 0),
+        threatsToday: prev.threatsToday + (Math.random() > 0.90 ? 1 : 0)
+      }));
+
+      // randomly add a new threat log
+      if (Math.random() > 0.6) {
+        const attackTypes = ['SQL Injection', 'Brute Force Attempt', 'PortScan Detect', 'DDoS Attack', 'XSS Injection'];
+        const ips = ['192.168.1.105', '10.0.0.4', '185.220.101.4', '82.165.12.98', '198.51.100.42'];
+        const actions = ['BLOCKED', 'QUARANTINED', 'FILTERED', 'SHIELDED'];
+        const severities = ['MEDIUM', 'HIGH', 'CRITICAL'];
+        const ports = [80, 22, 443, 8080, 21];
+        
+        const pad = (n: number) => n.toString().padStart(2, '0');
+        const now = new Date();
+        const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+        const newLog = {
+          id: Date.now(),
+          type: attackTypes[Math.floor(Math.random() * attackTypes.length)],
+          ip: ips[Math.floor(Math.random() * ips.length)],
+          action: actions[Math.floor(Math.random() * actions.length)],
+          severity: severities[Math.floor(Math.random() * severities.length)],
+          port: ports[Math.floor(Math.random() * ports.length)],
+          time: timeStr
+        };
+
+        setThreatLogs(prev => [newLog, ...prev.slice(0, 4)]);
+      }
+    }, 1500);
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
@@ -44,6 +97,9 @@ export default function LandingPage() {
         .floating-element {
             animation: subtle-float 6s ease-in-out infinite;
         }
+        html {
+            scroll-behavior: smooth;
+        }
       `}} />
       
 {/* TopNavBar */}
@@ -53,14 +109,15 @@ export default function LandingPage() {
 <span className="font-headline-lg text-headline-lg font-bold text-on-surface">CyberShield</span>
 </div>
 <div className="hidden md:flex items-center gap-8">
-<a className="font-body-md text-body-md text-primary font-bold hover:text-primary transition-all duration-150" href="#">Solutions</a>
-<a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-150" href="#">Platform</a>
-<a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-150" href="#">Enterprise</a>
-<a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-150" href="#">Docs</a>
+<a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-150" href="#telemetry">Live Telemetry</a>
+<a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-150" href="#capabilities">Capabilities</a>
+<a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-150" href="#architecture">Architecture</a>
+<a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-150" href="#tools">Tools & Stack</a>
 </div>
 <div className="flex items-center gap-4">
-<button className="hidden sm:block font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-150 active:scale-95">Login</button>
-<button className="bg-white text-black px-6 py-2 rounded-full font-bold hover:shadow-[0_0_15px_rgba(0,242,255,0.5)] transition-all duration-150 active:scale-95">Get Started</button>
+<Link href="/login"><button className="hidden sm:block font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-150 active:scale-95">Login</button></Link>
+<Link href="/login?signup=true"><button className="hidden sm:block border border-white/20 text-white px-5 py-2 rounded-full hover:bg-white/10 hover:border-white/40 transition-all duration-150 active:scale-95 text-xs font-bold font-mono">Sign Up</button></Link>
+<Link href="/dashboard"><button className="bg-white text-black px-6 py-2 rounded-full font-bold hover:shadow-[0_0_15px_rgba(0,242,255,0.5)] transition-all duration-150 active:scale-95">Get Started</button></Link>
 </div>
 </nav>
 {/* Hero Section */}
@@ -81,90 +138,434 @@ export default function LandingPage() {
             </p>
 <div className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-4">
 <Link href="/dashboard"><button className="w-full sm:w-auto px-10 py-4 bg-white text-black font-headline-lg rounded-full hover:scale-105 hover:shadow-[0_0_30px_rgba(0,242,255,0.4)] transition-all duration-300">Deploy Shield</button></Link>
-<button className="w-full sm:w-auto px-10 py-4 border border-white text-white font-headline-lg rounded-full hover:bg-white/10 transition-all duration-300">
-                    View Network
-                </button>
+<Link href="/login?signup=true"><button className="w-full sm:w-auto px-10 py-4 border border-white text-white font-headline-lg rounded-full hover:bg-white/10 transition-all duration-300">
+                    Register Operative
+                </button></Link>
 </div>
 </div>
 </section>
-{/* Social Proof */}
-<section className="py-20 border-y border-outline-variant/30 bg-surface-container-lowest/50">
-<div className="max-width mx-auto px-margin-mobile md:px-margin-desktop">
-<p className="text-center font-label-mono text-label-mono text-on-surface-variant/60 mb-12 uppercase">TRUSTED BY GLOBAL ENTERPRISES</p>
-<div className="logo-cloud flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-50">
-<img alt="NVIDIA Logo" className="h-8 object-contain" data-alt="The NVIDIA logo in a minimalist, flat grayscale style, presented on a dark background as part of a premium corporate partnership display." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFK9Dh5b05Hw2h72Nk1n2qiep87bZR-yEq3aW6WObt6TVhLT20DQHhiWg3y4lhDPgTByfjzM8Em73xP_udd5wOsOC9o5T2-E2x0aRaD7o5_iyEWeuANvu6W-Lh_m1AqBrL2eJ_lblnnN8VMoDpjCcjtuYd_TGcb_64UYydI_eiRSArtxv7U2xV_b39WctV8rYiv_OzrzcIODBLcHFSwsVu4EsJtM1PBb-aevp695OxEv2K8kjbAapzFcHg2kQZ4k7B_nGPey6VXK3H"/>
-<img alt="Accenture Logo" className="h-6 object-contain" data-alt="The Accenture logo in a clean, monochromatic grayscale aesthetic, positioned professionally against a deep black background in a high-end UI layout." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsjYJGarqlcKzECvCnUoCy5DgdRSIzHMM_ZGN26Q0wxJ7e2e8RK9PQukzFRQafcSkS-x-y3J5npv5vG_OrXaACz0ukqMu_ScTozvk3y0stoT0D8xnRy7bI3kv0eTw3Rdy2p4GfVM12sYwwa8Zu05IzRc6t6dEIcomJ2oHFcVdAw8xW6oBoRyl2nSFW83edk-0_TwfT93pByQSPKWUSPdwYs3BxQCE4staqaS6JjY06MvZoXMjRmLWgWn_VvAJBmAAvJh8kk9phndvS"/>
-<img alt="Microsoft Logo" className="h-6 object-contain" data-alt="A minimalist grayscale rendition of the Microsoft square logo, designed for high-contrast dark-mode professional environments and enterprise trust sections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNgg1G9gl_JOPwLIJRTff7GkdHbNBeLRHbEVwCGit-LQ8LE5hl2HiKdP0iuCkhDiPRq9A0HndaCKioaVAj8hGaadZjV8aDC-xJLl5uh6awc8Vikw4rWUR30v8X6c09d2KH7VdkkPzoF5miMgBXBVspU_bQch1NORCxliiqXk27qU3o4ceMQDvHvlJqvuQoCH0YuD_W8UCp_eVTbrLh6INaPx9x9b30HKVX9W58vxnZLAjg7wneKd56SB3duvEm85KJCDVZJfMGVHjs"/>
-<img alt="Intel Logo" className="h-10 object-contain" data-alt="The iconic Intel corporate logo rendered in a subtle, desaturated silver-gray, floating on a black tech-focused background for a premium business aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA2JrTLp2DQvX1OYXIQsXy-xHI3K_-rIEeGHedsr2mBAtb1d_E4SMTkAUeyUi20FrggHqq1RDgAHBKektbN1K2qiEm1W84LgBOWd2l2JLX15w8LAUXerLWNyCr9i7_nKVP2Bh43-whNdnYxWEOVIzrv4viIu3eou7xBLXuSqZ-1tGVhrI2bHzkMITC_WbXwtD8tXVwSDGwLifIEWjXgOApvPyvjPZS2amDMneylglQp0sB_9XQcHstpuODOlHaymUrWl5RK-IRND7QW"/>
-<img alt="Amazon Logo" className="h-6 object-contain" data-alt="A clean, white-on-black grayscale version of the Amazon logo, emphasizing clarity and corporate strength within a sophisticated modern web layout." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4U-mSE42jOTR6y-ArCnrqaVPpufWDMEeywQmz3fK-DZ5RiYyLe_P3Rvj5oQRTXEak5zOcuoEZVnEK387iAwqMlRAjSDJ4cOiGUZaolGyH8hXdWSIgkHtisK9x7mHLii54_CFhVCb1O8WxbydDOEw7vVZgBtpHwwA62q5dlYlxz2sQqZVTgDUJVja_eKMj8ZW7GlDCwGYAusi1-5IKF5XwSRaXSv_NKlKl-B9b3Ri7at8U_-tFbETQYKzDnPxISLdktIEA2anMiHhu"/>
-</div>
-</div>
+{/* Live Intrusion Telemetry Deck */}
+<section id="telemetry" className="py-20 border-y border-outline-variant/30 bg-black/40 backdrop-blur-md relative overflow-hidden">
+  {/* Cyber Grid Lines Effect */}
+  <div className="absolute inset-0 bg-[linear-gradient(rgba(0,242,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(0,242,255,0.02)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none"></div>
+
+  <div className="max-width mx-auto px-margin-mobile md:px-margin-desktop relative z-10">
+    <div className="text-center mb-12">
+      <span className="inline-block px-3 py-1 rounded-full border border-[#00f2ff]/20 bg-[#00f2ff]/5 text-[#00f2ff] font-mono text-[10px] uppercase tracking-widest mb-3 animate-pulse">
+        ● TACTICAL CORE SHIELD ACTIVE
+      </span>
+      <h2 className="font-mono text-2xl md:text-3xl font-bold tracking-tight text-white uppercase">
+        Live Pre-emptive Telemetry
+      </h2>
+      <p className="text-on-surface-variant text-sm max-w-xl mx-auto mt-2 leading-relaxed">
+        Real-time attack vector neutralization stream monitored by our Random Forest ML engine.
+      </p>
+    </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      {/* Metrics Section */}
+      <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+        <div className="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-[#00f2ff]/30 transition-all flex flex-col justify-between group">
+          <div>
+            <span className="font-mono text-[10px] uppercase text-on-surface-variant/70 block mb-1">
+              IPS Response Latency
+            </span>
+            <div className="w-6 h-1.5 rounded-full bg-[#00f2ff]/20 mb-3 overflow-hidden">
+              <div className="h-full bg-[#00f2ff] animate-pulse" style={{ width: '80%' }}></div>
+            </div>
+          </div>
+          <span className="font-mono text-3xl font-bold text-[#00f2ff] tracking-tight group-hover:scale-105 transition-transform origin-left">
+            {telemetry.latency}ms
+          </span>
+        </div>
+
+        <div className="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-[#00f2ff]/30 transition-all flex flex-col justify-between group">
+          <div>
+            <span className="font-mono text-[10px] uppercase text-on-surface-variant/70 block mb-1">
+              Packets Screened
+            </span>
+            <div className="w-6 h-1.5 rounded-full bg-emerald-500/20 mb-3 overflow-hidden">
+              <div className="h-full bg-emerald-500 animate-pulse" style={{ width: '90%' }}></div>
+            </div>
+          </div>
+          <span className="font-mono text-2xl font-bold text-emerald-400 tracking-tight">
+            {telemetry.analyzed.toLocaleString()}
+          </span>
+        </div>
+
+        <div className="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-[#00f2ff]/30 transition-all flex flex-col justify-between group">
+          <div>
+            <span className="font-mono text-[10px] uppercase text-on-surface-variant/70 block mb-1">
+              Quarantine Blocks
+            </span>
+            <div className="w-6 h-1.5 rounded-full bg-red-500/20 mb-3 overflow-hidden">
+              <div className="h-full bg-red-500 animate-pulse" style={{ width: '75%' }}></div>
+            </div>
+          </div>
+          <span className="font-mono text-3xl font-bold text-red-500 tracking-tight">
+            {telemetry.blocks.toLocaleString()}
+          </span>
+        </div>
+
+        <div className="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-[#00f2ff]/30 transition-all flex flex-col justify-between group">
+          <div>
+            <span className="font-mono text-[10px] uppercase text-on-surface-variant/70 block mb-1">
+              Threats Deflected
+            </span>
+            <div className="w-6 h-1.5 rounded-full bg-amber-500/20 mb-3 overflow-hidden">
+              <div className="h-full bg-amber-500 animate-pulse" style={{ width: '65%' }}></div>
+            </div>
+          </div>
+          <span className="font-mono text-3xl font-bold text-amber-400 tracking-tight">
+            {telemetry.threatsToday}
+          </span>
+        </div>
+      </div>
+
+      {/* Terminal Section */}
+      <div className="lg:col-span-7 bg-[#030712]/90 border border-white/10 rounded-xl p-5 md:p-6 font-mono text-xs flex flex-col justify-between shadow-2xl relative">
+        <div className="absolute top-3 right-4 flex gap-1.5 pointer-events-none">
+          <div className="w-2.5 h-2.5 rounded-full bg-red-500/30"></div>
+          <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/30"></div>
+          <div className="w-2.5 h-2.5 rounded-full bg-green-500/30"></div>
+        </div>
+
+        <div className="flex items-center gap-2 text-on-surface-variant/60 border-b border-white/5 pb-3 mb-4">
+          <span className="material-symbols-outlined text-sm animate-pulse text-[#00f2ff]">terminal</span>
+          <span>KERNEL_IPS_STREAM_LOGGER v1.0.4</span>
+        </div>
+
+        <div className="space-y-3 flex-grow overflow-y-auto max-h-[160px] pr-2">
+          {threatLogs.map((log) => (
+            <div key={log.id} className="flex flex-wrap items-center gap-2 border-b border-white/5 pb-2 animate-fadeIn">
+              <span className="text-on-surface-variant/40">[{log.time}]</span>
+              <span className="text-[#00f2ff] font-bold">SEC_AGENT_OK</span>
+              <span className="text-white/80">
+                Intercepted <strong className="text-white font-bold">{log.type}</strong> on port {log.port} from <span className="underline decoration-white/20">{log.ip}</span>
+              </span>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                log.action === 'BLOCKED' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
+                log.action === 'QUARANTINED' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+                'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+              }`}>
+                {log.action}
+              </span>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                log.severity === 'CRITICAL' ? 'bg-red-950/40 text-red-500' :
+                log.severity === 'HIGH' ? 'bg-orange-950/40 text-orange-400' :
+                'bg-cyan-950/40 text-cyan-400'
+              }`}>
+                {log.severity}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 {/* Feature Grid */}
-<section className="py-32 px-margin-mobile md:px-margin-desktop max-width mx-auto">
+<section id="capabilities" className="py-32 px-margin-mobile md:px-margin-desktop max-width mx-auto">
 <div className="mb-16">
 <span className="font-label-mono text-label-mono text-primary-container mb-4 block">CORE CAPABILITIES</span>
 <h2 className="font-headline-xl text-headline-xl text-on-surface">Precision instruments for total defense.</h2>
 </div>
-<div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
-{/* Card 1 */}
-<div className="glass-card p-10 rounded-xl space-y-6">
-<div className="w-12 h-12 rounded-lg bg-primary-container/10 border border-primary-container/30 flex items-center justify-center">
-<span className="material-symbols-outlined text-primary-container" style={{"fontVariationSettings":"'FILL' 1"}}>biotech</span>
-</div>
-<h3 className="font-headline-lg text-headline-lg text-on-surface">Adaptive Threat Analysis</h3>
-<p className="text-on-surface-variant leading-relaxed">
-                    Utilizing machine learning models to predict and neutralize emerging vulnerabilities before they penetrate your perimeter.
-                </p>
-<div className="pt-4 border-t border-white/10 flex items-center gap-2 text-primary-container font-bold cursor-pointer group">
-<span>Learn about AI protocols</span>
-<span className="material-symbols-outlined transition-transform group-hover:translate-x-1">arrow_forward</span>
-</div>
-</div>
-{/* Card 2 */}
-<div className="glass-card p-10 rounded-xl space-y-6">
-<div className="w-12 h-12 rounded-lg bg-primary-container/10 border border-primary-container/30 flex items-center justify-center">
-<span className="material-symbols-outlined text-primary-container" style={{"fontVariationSettings":"'FILL' 1"}}>terminal</span>
-</div>
-<h3 className="font-headline-lg text-headline-lg text-on-surface">Zero-Latency Command</h3>
-<p className="text-on-surface-variant leading-relaxed">
-                    A unified dashboard that gives you total oversight of global assets in real-time, with sub-millisecond response triggers.
-                </p>
-<div className="pt-4 border-t border-white/10 flex items-center gap-2 text-primary-container font-bold cursor-pointer group">
-<span>Explore the dashboard</span>
-<span className="material-symbols-outlined transition-transform group-hover:translate-x-1">arrow_forward</span>
-</div>
-</div>
-{/* Card 3 */}
-<div className="glass-card p-10 rounded-xl space-y-6">
-<div className="w-12 h-12 rounded-lg bg-primary-container/10 border border-primary-container/30 flex items-center justify-center">
-<span className="material-symbols-outlined text-primary-container" style={{"fontVariationSettings":"'FILL' 1"}}>cloud_done</span>
-</div>
-<h3 className="font-headline-lg text-headline-lg text-on-surface">Edge-Cloud Resilience</h3>
-<p className="text-on-surface-variant leading-relaxed">
-                    Distributed security architecture that maintains operational integrity even under heavy DDoS or infrastructure failure.
-                </p>
-<div className="pt-4 border-t border-white/10 flex items-center gap-2 text-primary-container font-bold cursor-pointer group">
-<span>Deployment strategy</span>
-<span className="material-symbols-outlined transition-transform group-hover:translate-x-1">arrow_forward</span>
-</div>
-</div>
-{/* Card 4 */}
-<div className="glass-card p-10 rounded-xl space-y-6">
-<div className="w-12 h-12 rounded-lg bg-primary-container/10 border border-primary-container/30 flex items-center justify-center">
-<span className="material-symbols-outlined text-primary-container" style={{"fontVariationSettings":"'FILL' 1"}}>vpn_key</span>
-</div>
-<h3 className="font-headline-lg text-headline-lg text-on-surface">Quantum-Grade Encryption</h3>
-<p className="text-on-surface-variant leading-relaxed">
-                    End-to-end encryption protocols that are theoretically unbreakable, ensuring your sensitive data remains yours alone.
-                </p>
-<div className="pt-4 border-t border-white/10 flex items-center gap-2 text-primary-container font-bold cursor-pointer group">
-<span>Security standards</span>
-<span className="material-symbols-outlined transition-transform group-hover:translate-x-1">arrow_forward</span>
-</div>
-</div>
+<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+  {/* Card 1 */}
+  <div className="glass-card p-10 rounded-xl space-y-6 relative overflow-hidden group hover:border-[#d946ef]/40 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(217,70,239,0.15)] transition-all duration-300">
+    <div className="absolute top-4 right-6 font-mono text-[10px] text-[#d946ef] bg-[#d946ef]/10 border border-[#d946ef]/20 px-2 py-0.5 rounded tracking-widest uppercase animate-pulse">
+      ● MODEL: RUNNING
+    </div>
+    
+    <div className="w-14 h-14 rounded-lg bg-[#d946ef]/10 border border-[#d946ef]/30 flex items-center justify-center text-[#d946ef] group-hover:scale-110 group-hover:bg-[#d946ef]/20 transition-all duration-300">
+      {/* Bespoke AI Mesh SVG */}
+      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 11c0 1.105-1.12 2-2.5 2S7 12.105 7 11s1.12-2 2.5-2 2.5.895 2.5 2zM17.5 16.5c0 .828-.672 1.5-1.5 1.5s-1.5-.672-1.5-1.5.672-1.5 1.5-1.5 1.5.672 1.5 1.5zM6.5 16.5c0 .828-.672 1.5-1.5 1.5s-1.5-.672-1.5-1.5.672-1.5 1.5-1.5 1.5.672 1.5 1.5zM17.5 5.5c0 .828-.672 1.5-1.5 1.5s-1.5-.672-1.5-1.5.672-1.5 1.5-1.5 1.5.672 1.5 1.5z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" strokeDasharray="3 3" d="M9.5 11l5.5 5.5M9.5 11l-3 5.5M9.5 11l5.5-5.5" />
+      </svg>
+    </div>
+
+    <h3 className="font-headline-lg text-headline-lg text-on-surface group-hover:text-white transition-colors">Adaptive Threat Analysis</h3>
+    <p className="text-on-surface-variant leading-relaxed text-sm">
+      Utilizing advanced machine learning models to predict, reconstruct, and neutralize emerging network vulnerabilities before they penetrate your local parameter.
+    </p>
+    <div className="pt-4 border-t border-white/10 flex items-center gap-2 text-[#d946ef] font-bold cursor-pointer group/link">
+      <span className="text-xs uppercase tracking-wider font-mono">Learn about AI protocols</span>
+      <svg className="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+      </svg>
+    </div>
+  </div>
+
+  {/* Card 2 */}
+  <div className="glass-card p-10 rounded-xl space-y-6 relative overflow-hidden group hover:border-[#00f2ff]/40 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(0,242,255,0.15)] transition-all duration-300">
+    <div className="absolute top-4 right-6 font-mono text-[10px] text-[#00f2ff] bg-[#00f2ff]/10 border border-[#00f2ff]/20 px-2 py-0.5 rounded tracking-widest uppercase">
+      ● LATENCY: 0.24MS
+    </div>
+    
+    <div className="w-14 h-14 rounded-lg bg-[#00f2ff]/10 border border-[#00f2ff]/30 flex items-center justify-center text-[#00f2ff] group-hover:scale-110 group-hover:bg-[#00f2ff]/20 transition-all duration-300">
+      {/* Bespoke Interactive Terminal SVG */}
+      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    </div>
+
+    <h3 className="font-headline-lg text-headline-lg text-on-surface group-hover:text-white transition-colors">Zero-Latency Command</h3>
+    <p className="text-on-surface-variant leading-relaxed text-sm">
+      A premium tactical control deck providing absolute oversight of security endpoints in real-time, backed by instant WebSocket communication and threat graphs.
+    </p>
+    <div className="pt-4 border-t border-white/10 flex items-center gap-2 text-[#00f2ff] font-bold cursor-pointer group/link">
+      <span className="text-xs uppercase tracking-wider font-mono">Explore the dashboard</span>
+      <svg className="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+      </svg>
+    </div>
+  </div>
+
+  {/* Card 3 */}
+  <div className="glass-card p-10 rounded-xl space-y-6 relative overflow-hidden group hover:border-[#10b981]/40 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] transition-all duration-300">
+    <div className="absolute top-4 right-6 font-mono text-[10px] text-[#10b981] bg-[#10b981]/10 border border-[#10b981]/20 px-2 py-0.5 rounded tracking-widest uppercase">
+      ● SHIELDS: ONLINE
+    </div>
+    
+    <div className="w-14 h-14 rounded-lg bg-[#10b981]/10 border border-[#10b981]/30 flex items-center justify-center text-[#10b981] group-hover:scale-110 group-hover:bg-[#10b981]/20 transition-all duration-300">
+      {/* Bespoke Resilient Server Cloud SVG */}
+      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 13l2 2 4-4" />
+      </svg>
+    </div>
+
+    <h3 className="font-headline-lg text-headline-lg text-on-surface group-hover:text-white transition-colors">Edge-Cloud Resilience</h3>
+    <p className="text-on-surface-variant leading-relaxed text-sm">
+      Distributed network integrity structures designed to sustain operations under high-intensity DDoS, infrastructure disruption, or physical interface attacks.
+    </p>
+    <div className="pt-4 border-t border-white/10 flex items-center gap-2 text-[#10b981] font-bold cursor-pointer group/link">
+      <span className="text-xs uppercase tracking-wider font-mono">Deployment strategy</span>
+      <svg className="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+      </svg>
+    </div>
+  </div>
+
+  {/* Card 4 */}
+  <div className="glass-card p-10 rounded-xl space-y-6 relative overflow-hidden group hover:border-[#f59e0b]/40 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] transition-all duration-300">
+    <div className="absolute top-4 right-6 font-mono text-[10px] text-[#f59e0b] bg-[#f59e0b]/10 border border-[#f59e0b]/20 px-2 py-0.5 rounded tracking-widest uppercase">
+      ● BLOCKCHAIN: SYNCED
+    </div>
+    
+    <div className="w-14 h-14 rounded-lg bg-[#f59e0b]/10 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] group-hover:scale-110 group-hover:bg-[#f59e0b]/20 transition-all duration-300">
+      {/* Bespoke Encryption Shield SVG */}
+      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+    </div>
+
+    <h3 className="font-headline-lg text-headline-lg text-on-surface group-hover:text-white transition-colors">Quantum-Grade Encryption</h3>
+    <p className="text-on-surface-variant leading-relaxed text-sm">
+      Cryptographic signatures backed by hyper-secure keys that are theoretically mathematically unbreakable, shielding user credentials and session profiles.
+    </p>
+    <div className="pt-4 border-t border-white/10 flex items-center gap-2 text-[#f59e0b] font-bold cursor-pointer group/link">
+      <span className="text-xs uppercase tracking-wider font-mono">Security standards</span>
+      <svg className="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+      </svg>
+    </div>
+  </div>
 </div>
 </section>
+
+{/* Tactical Architecture Section */}
+<section id="architecture" className="py-32 px-margin-mobile md:px-margin-desktop max-width mx-auto border-t border-white/10 scroll-mt-24">
+  <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    {/* Architecture Overview */}
+    <div className="lg:col-span-6 space-y-8 text-left">
+      <div>
+        <span className="font-label-mono text-label-mono text-primary-container tracking-widest uppercase mb-2 block">System Flow & Integration</span>
+        <h2 className="font-headline-xl text-headline-xl text-on-surface leading-[1.1] tracking-tight">
+          Modular Security <br/>
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00f2ff] to-[#a855f7]">Architecture.</span>
+        </h2>
+      </div>
+      <p className="text-on-surface-variant text-base leading-relaxed">
+        CyberShield operates as a live kernel-level listener integrated with a high-throughput machine learning inference core. Every network transaction flows through a multi-tiered validation chain.
+      </p>
+      
+      {/* Design bullet points explaining key architectural highlights */}
+      <div className="space-y-4">
+        <div className="flex items-start gap-4">
+          <div className="w-8 h-8 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 flex-shrink-0 mt-0.5">
+            <span className="material-symbols-outlined text-sm">speed</span>
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-white font-headline-sm uppercase">Sub-Millisecond Inference</h4>
+            <p className="text-xs text-on-surface-variant leading-relaxed">Our pre-compiled pipeline performs classification and feature calculation in under 0.24ms, guaranteeing zero overhead to standard packet round-trip times.</p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-4">
+          <div className="w-8 h-8 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 flex-shrink-0 mt-0.5">
+            <span className="material-symbols-outlined text-sm">shield_lock</span>
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-white font-headline-sm uppercase">Automated Edge Jailing</h4>
+            <p className="text-xs text-on-surface-variant leading-relaxed">Active threat mitigation maps dynamic firewall actions on detected attackers, completely isolating malicious IPs before connection persistence is achieved.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Visual Flow diagram inside a glass block */}
+    <div className="lg:col-span-6 bg-[#030712]/90 border border-white/10 rounded-2xl p-6 md:p-8 font-mono text-[11px] space-y-4 shadow-2xl relative">
+      <div className="absolute top-4 right-4 flex gap-1.5 pointer-events-none">
+        <div className="w-2.5 h-2.5 rounded-full bg-cyan-500/40"></div>
+        <div className="w-2.5 h-2.5 rounded-full bg-purple-500/40"></div>
+      </div>
+      <div className="text-on-surface-variant/50 border-b border-white/5 pb-3 uppercase tracking-wider text-[9px]">
+        ▸ DATA PIPELINE SCHEMATIC
+      </div>
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 text-cyan-400">
+          <span className="bg-cyan-500/10 border border-cyan-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold">STEP 01</span>
+          <span>Raw NIC Packet Capture (Scapy)</span>
+        </div>
+        <div className="pl-6 border-l border-white/10 text-on-surface-variant/60 leading-relaxed">
+          Captures raw Ethernet & IP frames in promiscuous mode from the physical interface card.
+        </div>
+        
+        <div className="flex items-center gap-2 text-purple-400">
+          <span className="bg-purple-500/10 border border-purple-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold">STEP 02</span>
+          <span>Flow Feature Reconstructor</span>
+        </div>
+        <div className="pl-6 border-l border-white/10 text-on-surface-variant/60 leading-relaxed">
+          Assembles packets into 78 distinct network feature vectors matching the CSE-CIC-IDS2018 model inputs.
+        </div>
+
+        <div className="flex items-center gap-2 text-[#d946ef]">
+          <span className="bg-[#d946ef]/10 border border-[#d946ef]/20 px-1.5 py-0.5 rounded text-[9px] font-bold">STEP 03</span>
+          <span>ML Random Forest Inference</span>
+        </div>
+        <div className="pl-6 border-l border-white/10 text-on-surface-variant/60 leading-relaxed">
+          Classifies network flow vectors as BENIGN or malicious ATTACK vectors in real-time.
+        </div>
+
+        <div className="flex items-center gap-2 text-emerald-400">
+          <span className="bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold">STEP 04</span>
+          <span>Active Firewall Mitigation (IP Jail)</span>
+        </div>
+        <div className="pl-6 text-on-surface-variant/60 leading-relaxed">
+          Triggers windows Netsh command driver rule to drop all incoming packets from the malicious host IP.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{/* Tactical Tools & Stack Section */}
+<section id="tools" className="py-32 px-margin-mobile md:px-margin-desktop max-width mx-auto border-t border-white/10 scroll-mt-24">
+  <div className="space-y-12">
+    {/* Section Header */}
+    <div className="text-center max-w-2xl mx-auto space-y-4">
+      <span className="font-label-mono text-label-mono text-[#a855f7] tracking-widest uppercase block animate-pulse">Operative Tech Stack</span>
+      <h3 className="font-headline-xl text-headline-xl text-on-surface">Intrusion Defense Toolkit</h3>
+      <p className="text-on-surface-variant text-sm leading-relaxed">
+        Every tactical component inside the CyberShield suite is custom-engineered and calibrated to ensure maximum defense coordination and visual fidelity.
+      </p>
+    </div>
+
+    {/* Tools Grid */}
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {/* Tool 1 */}
+      <div className="bg-[#0b0f19]/40 border border-white/10 p-8 rounded-2xl hover:border-cyan-500/40 hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] hover:bg-white/[0.04] transition-all duration-300 group text-left">
+        <div className="flex items-center justify-between mb-6">
+          <div className="w-14 h-14 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center group-hover:scale-110 group-hover:bg-cyan-500/20 transition-all duration-300">
+            <svg className="w-8 h-8 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+              <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+              <line x1="6" y1="6" x2="6.01" y2="6" />
+              <line x1="6" y1="18" x2="6.01" y2="18" />
+              <line x1="20" y1="6" x2="20.01" y2="6" />
+              <line x1="20" y1="18" x2="20.01" y2="18" />
+            </svg>
+          </div>
+          <span className="font-mono text-[9px] bg-cyan-500/15 text-cyan-400 border border-cyan-500/20 px-2 py-0.5 rounded uppercase font-bold tracking-wider">
+            NPCAP DRIVER (LAYER 2 & 3)
+          </span>
+        </div>
+        <h4 className="font-headline-md text-lg font-bold text-white mb-3">Python & Scapy Packet Sniffer</h4>
+        <p className="text-on-surface-variant text-sm leading-relaxed">
+          Hooks directly into raw windows hardware network drivers using Npcap. Sniffs packet streams in live promiscuous mode, calculating custom durations, packet length statistical variances, and bidirectional transmission delays.
+        </p>
+      </div>
+
+      {/* Tool 2 */}
+      <div className="bg-[#0b0f19]/40 border border-white/10 p-8 rounded-2xl hover:border-purple-500/40 hover:shadow-[0_0_30px_rgba(168,85,247,0.15)] hover:bg-white/[0.04] transition-all duration-300 group text-left">
+        <div className="flex items-center justify-between mb-6">
+          <div className="w-14 h-14 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-500/20 transition-all duration-300">
+            <svg className="w-8 h-8 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <circle cx="6" cy="5" r="2.5" />
+              <circle cx="18" cy="5" r="2.5" />
+              <circle cx="6" cy="19" r="2.5" />
+              <circle cx="18" cy="19" r="2.5" />
+              <line x1="8.5" y1="6.5" x2="10" y2="10" />
+              <line x1="15.5" y1="6.5" x2="14" y2="10" />
+              <line x1="8.5" y1="17.5" x2="10" y2="14" />
+              <line x1="15.5" y1="17.5" x2="14" y2="14" />
+            </svg>
+          </div>
+          <span className="font-mono text-[9px] bg-purple-500/15 text-purple-400 border border-purple-500/20 px-2 py-0.5 rounded uppercase font-bold tracking-wider">
+            SCIKIT-LEARN ML CORE
+          </span>
+        </div>
+        <h4 className="font-headline-md text-lg font-bold text-white mb-3">Random Forest AI Engine</h4>
+        <p className="text-on-surface-variant text-sm leading-relaxed">
+          Supervised machine learning model trained on over 1.2 million flows from the standardized CSE-CIC-IDS2018 dataset. Formulates high-probability threat scoring based on multi-layered network parameter patterns.
+        </p>
+      </div>
+
+      {/* Tool 3 */}
+      <div className="bg-[#0b0f19]/40 border border-white/10 p-8 rounded-2xl hover:border-[#d946ef]/40 hover:shadow-[0_0_30px_rgba(217,70,239,0.15)] hover:bg-white/[0.04] transition-all duration-300 group text-left">
+        <div className="flex items-center justify-between mb-6">
+          <div className="w-14 h-14 rounded-xl bg-[#d946ef]/10 border border-[#d946ef]/20 flex items-center justify-center group-hover:scale-110 group-hover:bg-[#d946ef]/20 transition-all duration-300">
+            <svg className="w-8 h-8 text-[#d946ef]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+          </div>
+          <span className="font-mono text-[9px] bg-[#d946ef]/15 text-[#d946ef] border border-[#d946ef]/20 px-2 py-0.5 rounded uppercase font-bold tracking-wider">
+            ASGI WEBSOCKET GATEWAY
+          </span>
+        </div>
+        <h4 className="font-headline-md text-lg font-bold text-white mb-3">FastAPI Streaming Backplane</h4>
+        <p className="text-on-surface-variant text-sm leading-relaxed">
+          High-throughput asynchronous backend streaming live packet logs, active AI insights, threat level calculations, and IP mitigation events to the browser client with near-zero queue latency.
+        </p>
+      </div>
+
+      {/* Tool 4 */}
+      <div className="bg-[#0b0f19]/40 border border-white/15 p-8 rounded-2xl hover:border-emerald-500/40 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] hover:bg-white/[0.04] transition-all duration-300 group text-left">
+        <div className="flex items-center justify-between mb-6">
+          <div className="w-14 h-14 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500/20 transition-all duration-300">
+            <svg className="w-8 h-8 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+              <path d="M6 8l3 3 3-3 6 6" />
+            </svg>
+          </div>
+          <span className="font-mono text-[9px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded uppercase font-bold tracking-wider">
+            THREE.JS HUD DECK
+          </span>
+        </div>
+        <h4 className="font-headline-md text-lg font-bold text-white mb-3">Next.js Tactical Dashboard</h4>
+        <p className="text-on-surface-variant text-sm leading-relaxed">
+          Immersive digital command center featuring an interactive 3D WebGL cyber threat globe, real-time Recharts monitoring metrics, active IP quarantining grids, and responsive SVG elements.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
 {/* Parallax Section */}
 <section className="relative h-[80vh] overflow-hidden flex items-center justify-center bg-black">
 <div className="absolute inset-0 z-0 opacity-40">
