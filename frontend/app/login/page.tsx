@@ -1,167 +1,155 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
+import { extractErrorMessage } from '@/lib/types';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
-  const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail]     = useState('');
+  const params = useSearchParams();
+  const [isSignup, setIsSignup] = useState(params.get('signup') === 'true');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError]     = useState('');
+  const [role, setRole] = useState<'analyst' | 'viewer'>('analyst');
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setIsSignup(params.get('signup') === 'true');
+  }, [params]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError(null);
+    setNotice(null);
     setLoading(true);
-
     try {
-      if (isLogin) {
-        const res = await api.login(email, password);
-        localStorage.setItem('token', res.access_token);
-        router.push('/');
-      } else {
-        await api.signup(email, password);
-        // auto login after signup
-        const res = await api.login(email, password);
-        localStorage.setItem('token', res.access_token);
-        router.push('/');
+      if (isSignup) {
+        await api.signup(email, password, role);
+        setNotice('Account created! Signing you in...');
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'An error occurred');
+      const res = await api.login(email, password);
+      if (typeof window !== 'undefined' && res.access_token) {
+        localStorage.setItem('token', res.access_token);
+      }
+      router.push('/dashboard');
+    } catch (err: unknown) {
+      setError(
+        extractErrorMessage(
+          err,
+          'Authentication failed. Check your credentials and password length (min 12 chars).'
+        )
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: '#0a0e1a',
-      fontFamily: 'monospace',
-      color: '#e2e8f0',
-      padding: '20px'
-    }}>
-      <div style={{
-        background: '#1e293b',
-        padding: '40px',
-        borderRadius: '12px',
-        width: '100%',
-        maxWidth: '400px',
-        boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
-        border: '1px solid #334155'
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-          <h1 style={{ fontSize: '24px', color: '#60a5fa', margin: '0 0 10px' }}>
-            🛡️ CyberShield
-          </h1>
-          <p style={{ color: '#94a3b8', margin: 0 }}>
-            {isLogin ? 'Welcome back, Operator' : 'Register New Operative'}
-          </p>
+    <div className="min-h-screen bg-[#04070d] text-white flex items-center justify-center p-6">
+      <div className="w-full max-w-md glass-panel rounded-xl p-8 border border-cyan-500/20">
+        <div className="flex items-center justify-between mb-6">
+          <Link href="/" className="flex items-center gap-2 text-[#00f2ff]">
+            <span className="material-symbols-outlined">shield</span>
+            <span className="font-mono font-bold tracking-wider">CYBERSHIELD</span>
+          </Link>
+          <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400">
+            {isSignup ? 'Register Operative' : 'Operative Sign In'}
+          </span>
         </div>
 
+        <h1 className="text-2xl font-bold mb-2">
+          {isSignup ? 'Create Investigation Account' : 'Access Threat Workspace'}
+        </h1>
+        <p className="text-xs font-mono text-slate-400 mb-6">
+          {isSignup
+            ? 'Minimum 12-character password required. Choose Analyst (full investigation) or Viewer (read-only).'
+            : 'Authenticate with your CyberShield account to investigate incidents and run benchmarks.'}
+        </p>
+
         {error && (
-          <div style={{
-            background: 'rgba(239, 68, 68, 0.1)',
-            borderLeft: '4px solid #ef4444',
-            padding: '12px',
-            marginBottom: '20px',
-            color: '#ef4444',
-            fontSize: '14px'
-          }}>
-            ❌ {error}
+          <div className="mb-4 p-3 rounded bg-red-500/10 border border-red-500/30 text-red-300 font-mono text-xs">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="mb-4 p-3 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-xs">
+            {notice}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#cbd5e1' }}>
-              Email Address
-            </label>
+            <label className="block font-mono text-[11px] text-slate-400 mb-1.5">EMAIL</label>
             <input
               type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
               required
-              style={{
-                width: '100%',
-                padding: '12px',
-                background: '#0f172a',
-                border: '1px solid #334155',
-                borderRadius: '6px',
-                color: '#f8fafc',
-                outline: 'none',
-                fontFamily: 'monospace'
-              }}
-              placeholder="operator@cybershield.net"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="analyst@college.edu"
+              className="w-full px-3 py-2.5 rounded bg-black/50 border border-white/15 focus:border-[#00f2ff] outline-none font-mono text-sm"
             />
           </div>
+
           <div>
-            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#cbd5e1' }}>
-              Password
-            </label>
+            <label className="block font-mono text-[11px] text-slate-400 mb-1.5">PASSWORD</label>
             <input
               type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
               required
-              style={{
-                width: '100%',
-                padding: '12px',
-                background: '#0f172a',
-                border: '1px solid #334155',
-                borderRadius: '6px',
-                color: '#f8fafc',
-                outline: 'none',
-                fontFamily: 'monospace'
-              }}
-              placeholder="••••••••"
+              minLength={isSignup ? 12 : 1}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              className="w-full px-3 py-2.5 rounded bg-black/50 border border-white/15 focus:border-[#00f2ff] outline-none font-mono text-sm"
             />
           </div>
+
+          {isSignup && (
+            <div>
+              <label className="block font-mono text-[11px] text-slate-400 mb-1.5">ROLE</label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value as 'analyst' | 'viewer')}
+                className="w-full px-3 py-2.5 rounded bg-black/50 border border-white/15 focus:border-[#00f2ff] outline-none font-mono text-sm"
+              >
+                <option value="analyst">Analyst (Investigate, Import, Simulated Response)</option>
+                <option value="viewer">Viewer (Read-Only Access)</option>
+              </select>
+            </div>
+          )}
 
           <button
             type="submit"
             disabled={loading}
-            style={{
-              marginTop: '10px',
-              padding: '12px',
-              background: '#3b82f6',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '6px',
-              fontWeight: 700,
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.7 : 1,
-              transition: 'background 0.2s',
-              fontFamily: 'monospace'
-            }}
+            className="w-full py-2.5 rounded bg-[#00f2ff] text-black font-mono font-bold text-sm hover:opacity-90 disabled:opacity-50"
           >
-            {loading ? 'Authenticating...' : (isLogin ? 'Access System' : 'Create Credentials')}
+            {loading ? 'Authenticating...' : isSignup ? 'Create Account & Enter' : 'Sign In'}
           </button>
         </form>
 
-        <div style={{ marginTop: '20px', textAlign: 'center' }}>
-          <button
-            onClick={() => { setIsLogin(!isLogin); setError(''); }}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#94a3b8',
-              cursor: 'pointer',
-              textDecoration: 'underline',
-              fontFamily: 'monospace',
-              fontSize: '14px'
-            }}
-          >
-            {isLogin ? 'Need an account? Register' : 'Already have access? Login'}
-          </button>
+        <div className="mt-6 pt-4 border-t border-white/10 text-center font-mono text-xs text-slate-400">
+          {isSignup ? (
+            <button onClick={() => setIsSignup(false)} className="text-[#00f2ff] hover:underline">
+              Already have an account? Sign in
+            </button>
+          ) : (
+            <button onClick={() => setIsSignup(true)} className="text-[#00f2ff] hover:underline">
+              Need an account? Register operative
+            </button>
+          )}
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#04070d]" />}>
+      <LoginForm />
+    </Suspense>
   );
 }

@@ -1,0 +1,81 @@
+{
+  "version": "stacked_ensemble_v2_leakage_free",
+  "trained_at": "2026-12-11T10:37:00Z",
+  "dataset": "data/CICIDS2017.csv",
+  "split_strategy": "ordered_capture_block_split",
+  "train_rows": 16249,
+  "val_rows": 3751,
+  "holdout_rows": 5000,
+  "features": [
+    "Flow_Duration",
+    "Total_Fwd_Packets",
+    "Total_Backward_Packets",
+    "Flow_Bytes/s",
+    "Flow_Packets/s",
+    "Fwd_Packet_Length_Max",
+    "Bwd_Packet_Length_Max",
+    "Flow_IAT_Mean",
+    "Fwd_IAT_Mean",
+    "Active_Mean",
+    "Idle_Mean"
+  ],
+  "classes": [
+    "BENIGN",
+    "Bot",
+    "BruteForce",
+    "DDoS",
+    "PortScan",
+    "WebAttack"
+  ],
+  "validation_threshold_tuning": {
+    "selected_threshold": 0.4,
+    "val_f1": 1.0,
+    "sweep": [
+      {
+        "threshold": 0.4,
+        "val_f1": 1.0
+      },
+      {
+        "threshold": 0.5,
+        "val_f1": 1.0
+      },
+      {
+        "threshold": 0.55,
+        "val_f1": 1.0
+      },
+      {
+        "threshold": 0.6,
+        "val_f1": 1.0
+      },
+      {
+        "threshold": 0.65,
+        "val_f1": 1.0
+      },
+      {
+        "threshold": 0.7,
+        "val_f1": 1.0
+      },
+      {
+        "threshold": 0.75,
+        "val_f1": 1.0
+      },
+      {
+        "threshold": 0.8,
+        "val_f1": 1.0
+      },
+      {
+        "threshold": 0.85,
+        "val_f1": 1.0
+      }
+    ]
+  },
+  "holdout_metrics": {
+    "rf_base_holdout_acc": 1.0,
+    "rf_base_holdout_f1": 1.0,
+    "xgb_holdout_acc": 1.0,
+    "lgb_holdout_acc": 1.0,
+    "ensemble_holdout_acc": 1.0,
+    "ensemble_holdout_f1": 1.0
+  },
+  "training_seconds": 31.24
+}

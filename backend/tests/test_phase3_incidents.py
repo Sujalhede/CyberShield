@@ -39,6 +39,7 @@ def test_asset_inventory_and_priority_impact(client, auth_headers):
         "ip": "185.220.101.14",
         "dst_ip": "10.20.4.14",
         "flow_id": "flow-lab14-2",
+        "timestamp": "2026-06-15T14:00:45Z",
         "Flow_Duration": 2500.0,
         "Total_Fwd_Packets": 25000.0,
         "Total_Backward_Packets": 5000.0,

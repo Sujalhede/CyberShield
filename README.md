@@ -1,200 +1,142 @@
-# CyberShield: Explainable Network Threat Investigation & Evaluation Platform
+# CyberShield
 
-Defensive threat-investigation and evaluation workbench (simulated containment only, not an autonomous production firewall). Combines Suricata EVE JSON + read-only Zeek context ingestion, asset-aware incident correlation, and a leakage-free ML ensemble (`XGBoost` + `LightGBM` + `RandomForest` + `IsolationForest`) with tree-path feature attribution, fail-closed feature validation, and deterministic analyst/response audit gates that no model can override.
+CyberShield is a network threat investigation and detection evaluation platform. It brings Suricata alerts, Zeek network context, and machine-learning flow predictions into one investigation workspace. Analysts can trace an incident back to its evidence, record feedback, and rehearse containment with an audit trail.
 
----
+**Start here** · [Quickstart](#quickstart) · [College Lab demo](#college-lab-demo) · [Implementation phases](#implementation-phases) · [Benchmark results](#benchmark-results) · [Verification](#verification)
 
-## GitHub Repository Metadata
+## Architecture overview
 
-- **Description (About):**
-  `Defensive network threat investigation & evaluation platform (simulated containment only). Suricata EVE + read-only Zeek ingestion, asset-aware incident correlation, leakage-free ML ensemble with tree-path attribution, and 3-mode hybrid detection benchmarks.`
-- **Topics:**
-  `cybersecurity` `intrusion-detection` `network-security` `suricata` `zeek` `explainable-ai` `fastapi` `nextjs` `scikit-learn` `threat-investigation`
+```mermaid
+flowchart TD
+    S["Suricata EVE alerts"] --> E["Event normalization and storage"]
+    Z["Zeek connection and DNS context"] --> E
+    M["Flow validation and ML inference"] --> E
+    E --> C["Asset-aware incident correlation"]
+    C --> I["Investigation workspace"]
+    I --> R["Audited simulated response"]
+    I --> F["Analyst feedback"]
+```
 
----
+The event pipeline normalizes timestamps to UTC, deduplicates events by SHA-256 identity, and retains missing-field information. The dashboard keeps the `live`, `replay`, and `demo` streams separate. Incident priority incorporates asset criticality and corroborating evidence. Model confidence appears as a separate value.
+
+| Area | Stack |
+| --- | --- |
+| API and streaming | Python, FastAPI, WebSockets, JWT, bcrypt |
+| Persistence | SQLAlchemy, SQLite by default |
+| Detection | Scapy, HTTP/DNS inspectors, scikit-learn, XGBoost, LightGBM |
+| Dashboard | Next.js, React, TypeScript, Tailwind CSS |
+| Evaluation | Synthetic fixtures, labeled incident scenarios, pytest |
 
 ## Quickstart
 
+Run the commands from a checkout containing the Phase 1–6 implementation. Use Python 3.12, Node.js, and npm. On Windows, start the API from the repository root in PowerShell.
+
 ```powershell
-# Windows (PowerShell)
-git clone https://github.com/Sujalhede/CyberShield.git
-cd CyberShield\backend
+python -m venv .venv
+Set-Location backend
+..\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# 1. Install backend dependencies & run backend test suite
-python -m pip install -r requirements.txt
-python -m pytest tests/ -v
-
-# 2. (Optional) Re-train leakage-free RF baseline & Stacked Ensemble v2
-python model_training.py
-python train_ensemble.py
-
-# 3. Start FastAPI backend
-python -m uvicorn main:app --port 8000
+$env:ENVIRONMENT = "development"
+$env:ENFORCEMENT_MODE = "detect-only"
+$env:FRONTEND_URL = "http://localhost:3000"
+..\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-In a second PowerShell terminal:
+On Linux or macOS, create the virtual environment with `python3 -m venv .venv`. From `backend/`, use `../.venv/bin/python` and set the same variables with `export`.
 
-```powershell
-cd CyberShield\frontend
-npm install
+From the repository root in a second terminal:
+
+```sh
+cd frontend
+npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`, register or sign in at `/login`, and click **Seed College Lab Demo** in the top navigation bar.
+Open [CyberShield](http://localhost:3000/login) and sign up as an **Analyst** to run the demo. The API reference is available at [FastAPI docs](http://127.0.0.1:8000/docs).
 
-```bash
-# Linux / macOS
-cd backend && python3 -m pip install -r requirements.txt && python3 -m pytest tests/ -v
-python3 -m uvicorn main:app --port 8000
-# In another shell:
-cd frontend && npm install && npm run dev
+| Setting | Purpose |
+| --- | --- |
+| `ENVIRONMENT` and `JWT_SECRET_KEY` | Development can generate a temporary signing key. Production requires an explicit secret. |
+| `DATABASE_URL` | Defaults to `sqlite:///./cybershield.db`, relative to the backend process directory. |
+| `FRONTEND_URL` | Set to the frontend origin for CORS. |
+| `ENFORCEMENT_MODE` | Use `detect-only` for the College Lab walkthrough. |
+| `NEXT_PUBLIC_API_URL` | Frontend API URL. Defaults to `http://127.0.0.1:8000`. |
+| `EMAIL_SENDER` and `EMAIL_PASSWORD` | Optional SMTP reporting configuration. |
+
+See [backend/.env.example](backend/.env.example) for the production environment template.
+
+## College Lab demo
+
+1. Sign in as an Analyst and select **Seed College Lab Demo** in the navigation. Repeated seeding deduplicates the demo records.
+2. Open **Dashboard**, then select **Seeded Demo (College Lab)**. Open **Incidents** and select the incident for `Lab-PC-14`.
+3. Review the timeline, Suricata alert evidence, ML feature attribution, and read-only Zeek context. Generate the deterministic incident brief and follow its event IDs back to the underlying evidence.
+4. Propose a simulated response, then record an approval or rejection with a reason. Dismiss the benign `Lab-PC-02` incident with a reason.
+5. Open **Replay & Benchmarks** to replay `college_lab` or benchmark `hybrid_eval_campus`. Open **Detector Health** to inspect latency, missing features, and distribution shift.
+
+## Implementation phases
+
+| Phase | Implementation in this checkout | Evidence |
+| --- | --- | --- |
+| **1. Audit** | Reviewed the FastAPI backend, JWT auth, SQLite schema, simulator, packet capture, model artifacts, and dashboard. The audit found missing or incompatible model files, preprocessing leakage, silent benign fallback, and transient investigation state. | [API entry point](backend/main.py) · [Model detector](backend/ml_detector.py) |
+| **2. Reliable event pipeline** | Added persisted events, incidents, and assets, idempotent schema migrations, Suricata and Zeek import, stream isolation, and JWT role checks. The prediction API returns `422` for invalid features and `503` when inference is unavailable. | [Event pipeline](backend/event_pipeline.py) · [Phase 2 tests](backend/tests/test_phase2_pipeline.py) |
+| **3. Incident investigation** | Correlates alerts by asset, network identifiers, and time window. Records correlation reasons and incident priority. Adds separate rule and ML evidence, Random Forest tree-path attribution, labeled heuristic checks, and a deterministic brief with event references. | [Correlation](backend/correlation.py) · [Phase 3 tests](backend/tests/test_phase3_incidents.py) |
+| **4. Analyst response and feedback** | Adds incident workflow transitions, reasoned dismissal, and a simulated containment approval trail with idempotency keys. Analyst feedback is stored separately from ground truth. Threshold preview leaves configuration unchanged until an explicit save. | [Response routes](backend/routes_responses.py) · [Phase 4 tests](backend/tests/test_phase4_responses.py) |
+| **5. Replay and evaluation** | Splits training, validation, and holdout before scaling or resampling. Tunes thresholds on validation and reports results on holdout. Adds deterministic replay, configurable fusion, and persisted benchmark runs. | [Ensemble trainer](backend/train_ensemble.py) · [Phase 5 tests](backend/tests/test_phase5_replay_benchmark.py) |
+| **6. Health and College Lab demo** | Adds detector health metrics, the dashboard navigation, and an idempotent seeded workflow that covers investigation, simulated response, dismissal, and benchmarking. | [Health routes](backend/routes_health.py) · [Phase 6 tests](backend/tests/test_phase6_health_demo.py) · [Workflow test](backend/tests/test_e2e_workflow.py) |
+
+## Interfaces
+
+| Interface | Path or endpoint | Purpose |
+| --- | --- | --- |
+| Sign in and dashboard | `/login`, `/dashboard` | Access the workspace, switch streams, and view alerts |
+| Incidents and assets | `/incidents`, `/incidents/[id]`, `/assets` | Investigate evidence and manage asset context |
+| Replay and detector health | `/replay`, `/health` | Run benchmarks, preview thresholds, and review detector status |
+| Suricata import | `POST /api/import/suricata` | Import EVE JSON arrays or JSONL |
+| Zeek import | `POST /api/import/zeek` | Import read-only `conn.log` and `dns.log` context from JSON or TSV |
+| Flow prediction and streaming | `POST /predict`, `/ws/stream` | Classify flow records and stream authorized events |
+
+The repository separates the [backend](backend/) API, persistence, and evaluation code from the [frontend](frontend/) workspace. [Fixtures](backend/fixtures/) contain the College Lab scenarios and the saved threshold evaluation set. [Tests](backend/tests/) cover the phase workflows.
+
+## Benchmark results
+
+Reported run on the **synthetic one-hour `hybrid_eval_campus` fixture** with ML threshold `0.65` and the `union` fusion policy. The fixture contains four labeled incidents. Mean time to detection (TTD) includes detected incidents. Misses appear in a separate column.
+
+| Mode | TP | FP | FN | Precision | Recall | F1 | False alerts/hr | Mean TTD | Missed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `suricata_only` | 2 | 1 | 2 | 0.6667 | 0.50 | 0.5714 | 1.0 | 16.00 s | 2 |
+| `ml_only` | 2 | 0 | 2 | 1.0000 | 0.50 | 0.6667 | 0.0 | 7.50 s | 2 |
+| `hybrid` | 3 | 1 | 1 | 0.7500 | 0.75 | 0.7500 | 1.0 | 8.33 s | 1 |
+
+The Random Forest baseline matched `ml_only` on this fixture. Hybrid fusion caught one additional incident compared with Suricata alone and missed `EVAL-GT-04`. These measurements describe the synthetic scenario.
+
+To reproduce the replay benchmark, select `hybrid_eval_campus` on **Replay & Benchmarks** and use the threshold and policy above. The evaluator also supports `corroborated_or_high_conf` and `weighted_score`.
+
+### Model training
+
+From `backend/`, make the repository's training CSVs available under `data/` and use the backend virtual environment.
+
+```sh
+python model_training.py
+python train_ensemble.py
+python evaluate_ensemble.py
 ```
 
----
+These commands train the Random Forest baseline, train and export the stacked ensemble bundle, and compare detector results on holdout data. The included training generators produce synthetic data. Use [the threshold preview fixture](backend/fixtures/saved_eval_set.json) when rehearsing configuration changes.
 
-## Structure
+## Verification
 
-```text
-cybershield/
-├── README.md
-├── RUN_GUIDE.md
-├── CYBERSHIELD_DEEP_DIVE.md
-├── docker-compose.yml
-├── backend/
-│   ├── main.py                       # FastAPI entrypoint, auth, /predict, /logs, /stats, /ws/stream
-│   ├── auth.py                       # JWT (HS256) + bcrypt + RBAC (admin | analyst | viewer)
-│   ├── database.py                   # SQLAlchemy models + idempotent SQLite schema migrations
-│   ├── ml_detector.py                # Fail-closed validator, RF baseline + Stacked Ensemble v2, tree attribution, drift
-│   ├── importers.py                  # Suricata EVE JSON/JSONL & read-only Zeek conn/dns (JSON/TSV) parsers
-│   ├── event_pipeline.py             # Canonical schema, UTC normalization, SHA-256 deduplication, stream isolation
-│   ├── correlation.py                # Asset/flow/time-window grouping, priority scoring, read-only AI brief
-│   ├── replay_engine.py              # Deterministic speed-invariant historical replay (start/pause/resume/reset)
-│   ├── benchmark_engine.py           # 3-mode evaluator (Suricata-only vs ML-only vs Hybrid) & fusion policies
-│   ├── demo_seed.py                  # Idempotent "College Lab" scenario seeder (Lab-PC-14 & Lab-PC-02)
-│   ├── xai_engine.py                 # Explicitly labeled heuristic thresholds + tree attribution formatting
-│   ├── agent.py                      # Detect-only / simulated IP Jail state synced with ResponseRecord
-│   ├── routes_events.py              # /api/import/suricata, /api/import/zeek, /api/events
-│   ├── routes_incidents.py           # /api/assets, /api/incidents, workflow transitions, /brief
-│   ├── routes_responses.py           # /api/responses/*, /api/events/{id}/feedback, /api/thresholds/*
-│   ├── routes_replay_benchmark.py    # /api/replay/*, /api/benchmarks/*
-│   ├── routes_health.py              # /api/detector-health, /api/demo/college-lab
-│   ├── preprocess_ids2018.py         # Group/time/block Train-Val-Holdout split BEFORE scaling
-│   ├── train_ensemble.py             # Leakage-free XGB + LGBM + RF + LogisticRegression + IsolationForest
-│   ├── model_training.py             # Leakage-free RandomForest baseline trainer & reference stats
-│   ├── evaluate_ensemble.py          # Holdout comparator across RF, XGBoost, LightGBM, Stacked Ensemble
-│   ├── fixtures/
-│   │   ├── scenarios.json            # Labeled `college_lab` and `hybrid_eval_campus` replay captures
-│   │   └── saved_eval_set.json       # Labeled borderline & clear flow set for local threshold preview
-│   └── tests/                        # Phase 2–6 integration suites + end-to-end workflow test (17 tests)
-└── frontend/
-    ├── app/
-    │   ├── page.tsx                  # Landing page
-    │   ├── login/page.tsx            # Sign In & Operative Registration (Analyst / Viewer)
-    │   ├── dashboard/page.tsx        # Overview (isolated Live/Demo/Replay streams, importers, charts, IP Jail)
-    │   ├── incidents/page.tsx        # Incidents Queue (filters, ownership, workflow & dismissal modal)
-    │   ├── incidents/[id]/page.tsx   # Investigation Detail (timeline, Rule vs ML vs Zeek, AI brief, responses)
-    │   ├── assets/page.tsx           # Asset Inventory & criticality management
-    │   ├── replay/page.tsx           # Historical Replay, Threshold Preview, and 3-Mode Hybrid Benchmarks
-    │   └── health/page.tsx           # Detector Health, latency, missing-feature rate, and distribution drift
-    ├── components/                   # AppShell, IPJail, AttackChart, LiveLogFeed, AIInsightsPanel, etc.
-    └── lib/                          # Typed API client (`api.ts`), WebSocket helper, TypeScript models (`types.ts`)
-```
+The recorded verification run reported **17 passing backend tests**, **zero errors on targeted frontend ESLint and TypeScript checks**, and a **successful Next.js production build**.
 
----
-
-## Architecture & Safety Boundaries
-
-```text
-[Suricata EVE] ──┐
-[Zeek conn/dns] ─┼─► [Event Pipeline] ──► [Correlation Engine] ──► [Incident Workspace]
-[Flow / ML API] ─┘    • UTC normalize      • Asset + flow_id       • Rule vs ML evidence
-   │                  • SHA-256 dedup      • Configurable window   • Tree-path attribution
-   ▼                  • Stream isolation   • Priority breakdown    • Read-only AI brief
-[Fail-Closed ML]        (live|replay|demo)                           │
- • Missing/NaN → 422                                                 ▼
- • Unavailable → 503                                      [Simulated Containment Gate]
- • Never defaults BENIGN                                   proposed → approved/rejected → simulated
-                                                           (host firewall untouched by default)
-```
-
-| Layer | Responsibility | Verification Basis |
-|---|---|---|
-| Event Pipeline | Common schema, UTC normalization, SHA-256 `event_uid` deduplication, explicit `missing_fields`, stream isolation (`live` / `replay` / `demo`) | Verified by `test_phase2_pipeline.py` (5 tests) |
-| Fail-Closed Inference | Validates all 11 required flow features; returns `422` (`invalid_input`) or `503` (`unavailable`), never `BENIGN` on error | Verified by `test_predict_feature_validation_and_unavailable_status` |
-| Correlation & Workspace | Asset criticality priority scoring, rule vs ML vs Zeek separation, Random Forest `tree_path_attribution`, deterministic `[event:ID]` brief | Verified by `test_phase3_incidents.py` (2 tests) |
-| Analyst Audit & Thresholds | `proposed → approved/rejected → simulated` responses with `idempotency_key`, separate `AnalystFeedback`, local threshold preview | Verified by `test_phase4_responses.py` (3 tests) |
-| Replay & Hybrid Benchmark | Speed-invariant replay (`0.5x` vs `20.0x`), 3-mode comparison (`suricata_only`, `ml_only`, `hybrid`), fusion policies, TTD & missed incidents | Verified by `test_phase5_replay_benchmark.py` (4 tests) |
-| Health & College Lab Demo | Latency, missing-feature rate, reference-window Z-shift drift, `incomplete_evidence` warnings, idempotent `college_lab` seed | Verified by `test_phase6_health_demo.py` & `test_e2e_workflow.py` (3 tests) |
-
----
-
-## Seeded "College Lab" Demo Walkthrough
-
-1. Sign in at `/login` (register with a 12+ character password as `Analyst` or `Viewer`).
-2. Click **Seed College Lab Demo** in the top navigation bar (idempotent).
-3. In **Overview** (`/dashboard`), select **Seeded Demo (College Lab)** to inspect demo traffic isolated from live/replay streams.
-4. Open **Incidents** (`/incidents`):
-   - **Grouped Incident (`Lab-PC-14`, `10.20.4.14`)**: Open `/incidents/[id]` to inspect the affected asset criticality, priority breakdown, separated **Rule & Signature Evidence** (Suricata SID `2001219` / `2003068`), **ML Model Evidence** (`tree_path_attribution` + explicitly labeled **Threshold Checks (Heuristics Only)** + Model Confidence shown separately from Incident Severity), **Zeek Context (Read-Only)** (`conn.log` / `dns.log`), and the **Read-Only AI Incident Brief** with clickable `[event:ID]` citations.
-   - **Simulated Containment**: Propose/approve/release a simulated quarantine or host isolation (`SIMULATED_ONLY`, persisted with actor, timestamp, and reason).
-   - **Dismissible Benign Event (`Lab-PC-02`)**: Click **Dismiss** on the `ET POLICY GNU/Linux APT` alert and enter a dismissal reason.
-5. Open **Replay & Benchmarks** (`/replay`):
-   - Replay `college_lab` (`Start`, `Pause`, `Resume`, `Speed`, `Reset`) with preserved original timestamps (`2026-06-15T09:...`).
-   - Run **3-Mode Benchmark** on `hybrid_eval_campus` and test **Preview Threshold on Saved Eval Set (Local)** before explicitly saving threshold configuration.
-6. Open **Detector Health** (`/health`) to inspect active detector status, inference latency, missing-feature rate, failed predictions, and distribution shift.
-
----
-
-## Supported Import Formats
-
-- **Suricata EVE JSON (`POST /api/import/suricata`):** Accepts JSON arrays or JSONL (`eve.json`). Normalizes timestamps (`+0000`, `Z`, ISO-8601) to UTC, deduplicates repeated imports, preserves missing fields explicitly, and reports line-level parse errors without dropping valid alerts.
-- **Zeek Context Logs (`POST /api/import/zeek`, read-only):** Accepts `conn.log` and `dns.log` in JSON lines or Zeek TSV (`#separator`, `#fields`, `#unset_field -`). Stored as read-only context (`is_attack=false`) linked to matching incidents.
-
----
-
-## Environment Variables
-
-Create `backend/.env` (see [backend/.env.example](file:///c:/Users/sujal/OneDrive/Documents/main%20project/cybershield/backend/.env.example)):
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `ENVIRONMENT` | `development` | Set `production` to enforce explicit `JWT_SECRET_KEY` |
-| `JWT_SECRET_KEY` | Ephemeral in dev | Required HS256 signing secret in production |
-| `DATABASE_URL` | `sqlite:///./cybershield.db` | SQLAlchemy database URL |
-| `ENFORCEMENT_MODE` | `detect-only` | Keep `detect-only` for simulated containment workflow |
-| `FRONTEND_URL` | `http://localhost:3000` | Allowed CORS origin |
-| `AI_BRIEF_API_URL` | *(unset)* | Optional read-only AI brief provider URL (uses deterministic brief when unset) |
-| `EMAIL_SENDER` / `EMAIL_PASSWORD` | *(unset)* | Optional SMTP credentials for summary alerts |
-
-Frontend (`frontend/.env.local`):
-- `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000`
-
----
-
-## Benchmark & Training Protocol
-
-- **Leakage Prevention:** [preprocess_ids2018.py](file:///c:/Users/sujal/OneDrive/Documents/main%20project/cybershield/backend/preprocess_ids2018.py) and [train_ensemble.py](file:///c:/Users/sujal/OneDrive/Documents/main%20project/cybershield/backend/train_ensemble.py) split datasets into Train / Validation / Holdout (by scenario/capture group or chronological order when present, otherwise ordered blocks) **before** fitting `RobustScaler` or `SMOTE`. Decision thresholds are tuned strictly on the validation split and evaluated once on the untouched holdout split.
-- **Measured Benchmark (`hybrid_eval_campus`, synthetic 1.0h fixture, `ml_threshold=0.65`, `fusion_policy=union`):**
-
-| Mode | Incident Precision | Incident Recall | Incident F1 | False Alerts / Hr | Mean TTD (Detected Only) | Missed Incidents |
-|---|---|---|---|---|---|---|
-| `suricata_only` | `0.6667` | `0.5000` | `0.5714` | `1.0` | `16.0s` | `2` |
-| `ml_only` / `rf_baseline_only` | `1.0000` | `0.5000` | `0.6667` | `0.0` | `7.5s` | `2` |
-| `hybrid` | `0.7500` | `0.7500` | `0.7500` | `1.0` | `8.33s` | `1` (`EVAL-GT-04`) |
-
-- **Known Limitations:** Included training CSVs and `scenarios.json` / `saved_eval_set.json` fixtures are synthetic (`is_synthetic_demo=true`) with small per-class incident counts; live `libpcap`/Npcap packet capture could not be verified on this Windows host without a pcap driver.
-
----
-
-## Verification Commands
-
-```powershell
-# Backend (17 integration & E2E tests)
-cd backend
+```sh
+# From backend/, with the virtual environment active
 python -m pytest tests/ -v
 
-# Frontend (ESLint on upgraded files, TypeScript check, production build)
-cd frontend
-.\node_modules\.bin\eslint app/login/page.tsx app/dashboard/page.tsx app/assets/page.tsx app/incidents/page.tsx app/incidents/[id]/page.tsx app/replay/page.tsx app/health/page.tsx components/AppShell.tsx components/IPJail.tsx lib/api.ts lib/types.ts
-.\node_modules\.bin\tsc --noEmit
+# From frontend/, after npm ci
+npx eslint app/login/page.tsx app/dashboard/page.tsx app/assets/page.tsx app/incidents/page.tsx "app/incidents/[id]/page.tsx" app/replay/page.tsx app/health/page.tsx components/AppShell.tsx components/IPJail.tsx lib/api.ts lib/types.ts
+npx tsc --noEmit
 npm run build
 ```
+
+- **Live Windows capture remains unverified.** When packet capture is unavailable, the sniffer can fall back to generated flows. Use imports or replay for a reproducible demo.
+- **The analyst response workflow is simulated.** Audit entries marked `SIMULATED_ONLY` describe simulated containment.
+- **External services and browser verification are pending.** The recorded run exercised the deterministic brief and API workflow. It did not exercise an external brief provider, SMTP delivery, or an interactive browser walkthrough. Legacy frontend lint issues were reported outside the targeted files.

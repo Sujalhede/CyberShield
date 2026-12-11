@@ -1,0 +1,266 @@
+{
+  "scenarios": [
+    {
+      "scenario_id": "college_lab",
+      "name": "College Lab — Lab-PC-14 Investigation",
+      "description": "Recorded campus teaching-lab trace showing normal activity, a dismissible benign policy alert on Lab-PC-02, and a multi-source SSH scan + BruteForce/DDoS attack incident on Lab-PC-14.",
+      "is_synthetic_demo": true,
+      "monitored_hours": 0.5,
+      "assets": [
+        {
+          "hostname": "Lab-PC-14",
+          "ip_address": "10.20.4.14",
+          "owner": "CS Teaching Lab (Dr. Nair)",
+          "location": "Engineering Hall Room 204",
+          "criticality": "high",
+          "os_info": "Ubuntu 24.04 LTS",
+          "is_demo": true
+        },
+        {
+          "hostname": "Lab-FileSrv-01",
+          "ip_address": "10.20.4.5",
+          "owner": "Campus IT Infrastructure",
+          "location": "Server Closet B",
+          "criticality": "critical",
+          "os_info": "Debian 12",
+          "is_demo": true
+        },
+        {
+          "hostname": "Lab-PC-02",
+          "ip_address": "10.20.4.102",
+          "owner": "Student Workstation",
+          "location": "Engineering Hall Room 204",
+          "criticality": "low",
+          "os_info": "Windows 11 Education",
+          "is_demo": true
+        }
+      ],
+      "ground_truth_incidents": [
+        {
+          "gt_id": "LAB-GT-01",
+          "attack_class": "BruteForce",
+          "target_ip": "10.20.4.14",
+          "onset_timestamp": "2026-06-15T09:10:00Z",
+          "end_timestamp": "2026-06-15T09:12:00Z",
+          "description": "External scanner 185.220.101.14 probing SSH and launching credential brute-force against Lab-PC-14"
+        }
+      ],
+      "events": [
+        {
+          "timestamp": "2026-06-15T09:02:00Z",
+          "record_type": "flow",
+          "capture_id": "cap-lab-01",
+          "src_ip": "10.20.4.102",
+          "dst_ip": "198.51.100.10",
+          "src_port": 51200,
+          "dst_port": 443,
+          "protocol": "TCP",
+          "flow_id": "lab-flow-001",
+          "ground_truth_label": "BENIGN",
+          "features": {"Flow_Duration": 140000, "Total_Fwd_Packets": 22, "Total_Backward_Packets": 18, "Flow_Bytes/s": 1800, "Flow_Packets/s": 14, "Fwd_Packet_Length_Max": 520, "Bwd_Packet_Length_Max": 460, "Flow_IAT_Mean": 7200, "Fwd_IAT_Mean": 6500, "Active_Mean": 16000, "Idle_Mean": 95000}
+        },
+        {
+          "timestamp": "2026-06-15T09:04:00Z",
+          "record_type": "suricata",
+          "capture_id": "cap-lab-01",
+          "src_ip": "10.20.4.102",
+          "dst_ip": "91.189.91.81",
+          "src_port": 52014,
+          "dst_port": 80,
+          "protocol": "TCP",
+          "flow_id": "lab-flow-002",
+          "ground_truth_label": "BENIGN",
+          "suricata": {"signature_id": 2013504, "signature": "ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management", "category": "Not Suspicious Traffic", "severity": 3}
+        },
+        {
+          "timestamp": "2026-06-15T09:06:00Z",
+          "record_type": "zeek_dns",
+          "capture_id": "cap-lab-01",
+          "src_ip": "10.20.4.14",
+          "dst_ip": "10.20.0.2",
+          "src_port": 54110,
+          "dst_port": 53,
+          "protocol": "UDP",
+          "flow_id": "CZeekLabDns01",
+          "zeek": {"query": "packages.campus.internal", "qtype_name": "A", "rcode_name": "NOERROR", "answers": "10.20.0.50"}
+        },
+        {
+          "timestamp": "2026-06-15T09:10:00Z",
+          "record_type": "flow",
+          "capture_id": "cap-lab-01",
+          "src_ip": "185.220.101.14",
+          "dst_ip": "10.20.4.14",
+          "src_port": 44120,
+          "dst_port": 22,
+          "protocol": "TCP",
+          "flow_id": "lab-flow-101",
+          "ground_truth_label": "BruteForce",
+          "features": {"Flow_Duration": 34000, "Total_Fwd_Packets": 460, "Total_Backward_Packets": 220, "Flow_Bytes/s": 4900, "Flow_Packets/s": 58, "Fwd_Packet_Length_Max": 220, "Bwd_Packet_Length_Max": 180, "Flow_IAT_Mean": 1900, "Fwd_IAT_Mean": 1600, "Active_Mean": 3500, "Idle_Mean": 7800}
+        },
+        {
+          "timestamp": "2026-06-15T09:10:12Z",
+          "record_type": "suricata",
+          "capture_id": "cap-lab-01",
+          "src_ip": "185.220.101.14",
+          "dst_ip": "10.20.4.14",
+          "src_port": 44120,
+          "dst_port": 22,
+          "protocol": "TCP",
+          "flow_id": "lab-flow-101",
+          "ground_truth_label": "BruteForce",
+          "suricata": {"signature_id": 2001219, "signature": "ET SCAN Potential SSH Scan", "category": "Attempted Information Leak", "severity": 2}
+        },
+        {
+          "timestamp": "2026-06-15T09:10:18Z",
+          "record_type": "zeek_conn",
+          "capture_id": "cap-lab-01",
+          "src_ip": "185.220.101.14",
+          "dst_ip": "10.20.4.14",
+          "src_port": 44120,
+          "dst_port": 22,
+          "protocol": "TCP",
+          "flow_id": "lab-flow-101",
+          "zeek": {"service": "ssh", "duration": "14.2", "conn_state": "REJ"}
+        },
+        {
+          "timestamp": "2026-06-15T09:10:45Z",
+          "record_type": "suricata",
+          "capture_id": "cap-lab-01",
+          "src_ip": "185.220.101.14",
+          "dst_ip": "10.20.4.14",
+          "src_port": 44199,
+          "dst_port": 22,
+          "protocol": "TCP",
+          "flow_id": "lab-flow-102",
+          "ground_truth_label": "BruteForce",
+          "suricata": {"signature_id": 2003068, "signature": "ET SCAN Behavioral Unusual Port 22 Traffic", "category": "Potential Corporate Privacy Violation", "severity": 1}
+        }
+      ]
+    },
+    {
+      "scenario_id": "hybrid_eval_campus",
+      "name": "Campus Hybrid Evaluation Capture (1.0h)",
+      "description": "Labeled 1-hour synthetic evaluation capture contrasting Suricata-only, ML-only, and Hybrid detection across DDoS (both), SQLi (Suricata only), Bot C2 (ML only), stealth exfiltration (missed by both), and benign false-positive noise.",
+      "is_synthetic_demo": true,
+      "monitored_hours": 1.0,
+      "assets": [
+        {"hostname": "Lab-PC-14", "ip_address": "10.20.4.14", "owner": "CS Teaching Lab", "location": "Room 204", "criticality": "high", "is_demo": true},
+        {"hostname": "Lab-FileSrv-01", "ip_address": "10.20.4.5", "owner": "Campus IT", "location": "Closet B", "criticality": "critical", "is_demo": true},
+        {"hostname": "Admin-Web-01", "ip_address": "10.20.4.25", "owner": "Registrar", "location": "Data Center", "criticality": "critical", "is_demo": true},
+        {"hostname": "Library-Kiosk-03", "ip_address": "10.20.4.77", "owner": "Library IT", "location": "Main Floor", "criticality": "low", "is_demo": true}
+      ],
+      "ground_truth_incidents": [
+        {"gt_id": "EVAL-GT-01", "attack_class": "DDoS", "target_ip": "10.20.4.5", "onset_timestamp": "2026-06-15T10:05:00Z", "end_timestamp": "2026-06-15T10:07:00Z", "description": "Volumetric HTTP flood against Lab-FileSrv-01 (both detectors)"},
+        {"gt_id": "EVAL-GT-02", "attack_class": "WebAttack", "target_ip": "10.20.4.25", "onset_timestamp": "2026-06-15T10:15:00Z", "end_timestamp": "2026-06-15T10:16:30Z", "description": "Low-rate SQL injection against Admin-Web-01 (Suricata payload signature only)"},
+        {"gt_id": "EVAL-GT-03", "attack_class": "Bot", "target_ip": "10.20.4.14", "onset_timestamp": "2026-06-15T10:28:00Z", "end_timestamp": "2026-06-15T10:30:00Z", "description": "Encrypted Botnet C2 beaconing on Lab-PC-14 (ML flow cadence only)"},
+        {"gt_id": "EVAL-GT-04", "attack_class": "Infiltration", "target_ip": "10.20.4.77", "onset_timestamp": "2026-06-15T10:42:00Z", "end_timestamp": "2026-06-15T10:44:00Z", "description": "Stealth single-session exfiltration on Library-Kiosk-03 (missed by both)"}
+      ],
+      "events": [
+        {
+          "timestamp": "2026-06-15T10:01:00Z",
+          "record_type": "flow",
+          "capture_id": "cap-eval-01",
+          "src_ip": "10.20.4.77",
+          "dst_ip": "198.51.100.12",
+          "src_port": 51001,
+          "dst_port": 443,
+          "protocol": "TCP",
+          "flow_id": "eval-f-01",
+          "ground_truth_label": "BENIGN",
+          "features": {"Flow_Duration": 160000, "Total_Fwd_Packets": 20, "Total_Backward_Packets": 16, "Flow_Bytes/s": 1400, "Flow_Packets/s": 11, "Fwd_Packet_Length_Max": 450, "Bwd_Packet_Length_Max": 390, "Flow_IAT_Mean": 8200, "Fwd_IAT_Mean": 7400, "Active_Mean": 18000, "Idle_Mean": 100000}
+        },
+        {
+          "timestamp": "2026-06-15T10:02:00Z",
+          "record_type": "suricata",
+          "capture_id": "cap-eval-01",
+          "src_ip": "10.20.4.77",
+          "dst_ip": "91.189.91.81",
+          "src_port": 51008,
+          "dst_port": 80,
+          "protocol": "TCP",
+          "flow_id": "eval-f-02",
+          "ground_truth_label": "BENIGN",
+          "suricata": {"signature_id": 2013504, "signature": "ET POLICY GNU/Linux APT User-Agent Outbound", "category": "Policy Notice", "severity": 3}
+        },
+        {
+          "timestamp": "2026-06-15T10:05:00Z",
+          "record_type": "flow",
+          "capture_id": "cap-eval-01",
+          "src_ip": "203.0.113.55",
+          "dst_ip": "10.20.4.5",
+          "src_port": 39812,
+          "dst_port": 443,
+          "protocol": "TCP",
+          "flow_id": "eval-f-10",
+          "ground_truth_label": "DDoS",
+          "features": {"Flow_Duration": 2200, "Total_Fwd_Packets": 24000, "Total_Backward_Packets": 4500, "Flow_Bytes/s": 690000, "Flow_Packets/s": 5400, "Fwd_Packet_Length_Max": 1470, "Bwd_Packet_Length_Max": 1450, "Flow_IAT_Mean": 38, "Fwd_IAT_Mean": 29, "Active_Mean": 310, "Idle_Mean": 1100}
+        },
+        {
+          "timestamp": "2026-06-15T10:05:22Z",
+          "record_type": "suricata",
+          "capture_id": "cap-eval-01",
+          "src_ip": "203.0.113.55",
+          "dst_ip": "10.20.4.5",
+          "src_port": 39812,
+          "dst_port": 443,
+          "protocol": "TCP",
+          "flow_id": "eval-f-10",
+          "ground_truth_label": "DDoS",
+          "suricata": {"signature_id": 2100401, "signature": "ET DOS Potential HTTP Flood", "category": "Attempted Denial of Service", "severity": 1}
+        },
+        {
+          "timestamp": "2026-06-15T10:15:10Z",
+          "record_type": "suricata",
+          "capture_id": "cap-eval-01",
+          "src_ip": "198.51.100.88",
+          "dst_ip": "10.20.4.25",
+          "src_port": 48120,
+          "dst_port": 80,
+          "protocol": "TCP",
+          "flow_id": "eval-f-20",
+          "ground_truth_label": "WebAttack",
+          "suricata": {"signature_id": 2006445, "signature": "ET WEB_SERVER Possible SQL Injection Attempt UNION SELECT", "category": "Web Application Attack", "severity": 1}
+        },
+        {
+          "timestamp": "2026-06-15T10:15:14Z",
+          "record_type": "flow",
+          "capture_id": "cap-eval-01",
+          "src_ip": "198.51.100.88",
+          "dst_ip": "10.20.4.25",
+          "src_port": 48120,
+          "dst_port": 80,
+          "protocol": "TCP",
+          "flow_id": "eval-f-20",
+          "ground_truth_label": "WebAttack",
+          "features": {"Flow_Duration": 180000, "Total_Fwd_Packets": 14, "Total_Backward_Packets": 12, "Flow_Bytes/s": 900, "Flow_Packets/s": 9, "Fwd_Packet_Length_Max": 380, "Bwd_Packet_Length_Max": 350, "Flow_IAT_Mean": 9500, "Fwd_IAT_Mean": 8800, "Active_Mean": 14000, "Idle_Mean": 95000}
+        },
+        {
+          "timestamp": "2026-06-15T10:28:15Z",
+          "record_type": "flow",
+          "capture_id": "cap-eval-01",
+          "src_ip": "185.220.101.77",
+          "dst_ip": "10.20.4.14",
+          "src_port": 55412,
+          "dst_port": 8443,
+          "protocol": "TCP",
+          "flow_id": "eval-f-30",
+          "ground_truth_label": "Bot",
+          "features": {"Flow_Duration": 2300, "Total_Fwd_Packets": 190, "Total_Backward_Packets": 80, "Flow_Bytes/s": 2100, "Flow_Packets/s": 190, "Fwd_Packet_Length_Max": 104, "Bwd_Packet_Length_Max": 92, "Flow_IAT_Mean": 460, "Fwd_IAT_Mean": 400, "Active_Mean": 800, "Idle_Mean": 2300}
+        },
+        {
+          "timestamp": "2026-06-15T10:42:30Z",
+          "record_type": "flow",
+          "capture_id": "cap-eval-01",
+          "src_ip": "192.0.2.99",
+          "dst_ip": "10.20.4.77",
+          "src_port": 59901,
+          "dst_port": 443,
+          "protocol": "TCP",
+          "flow_id": "eval-f-40",
+          "ground_truth_label": "Infiltration",
+          "features": {"Flow_Duration": 195000, "Total_Fwd_Packets": 11, "Total_Backward_Packets": 9, "Flow_Bytes/s": 780, "Flow_Packets/s": 8, "Fwd_Packet_Length_Max": 310, "Bwd_Packet_Length_Max": 270, "Flow_IAT_Mean": 9800, "Fwd_IAT_Mean": 9200, "Active_Mean": 16000, "Idle_Mean": 110000}
+        }
+      ]
+    }
+  ]
+}

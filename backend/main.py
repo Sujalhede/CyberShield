@@ -57,7 +57,10 @@ from event_pipeline import persist_canonical_event, serialize_event
 from ml_detector import ml_detector
 from predictor import AttackPredictor
 from routes_events import router as events_router
+from routes_health import router as health_router
 from routes_incidents import router as incidents_router
+from routes_responses import router as responses_router
+from routes_replay_benchmark import router as replay_benchmark_router
 from sim_engine import sim_engine
 from sniffer_engine import sniffer_engine
 from xai_engine import explain as xai_explain
@@ -153,6 +156,9 @@ app.add_middleware(
 
 app.include_router(events_router)
 app.include_router(incidents_router)
+app.include_router(responses_router)
+app.include_router(replay_benchmark_router)
+app.include_router(health_router)
 
 
 @app.get("/api/health")
@@ -301,6 +307,7 @@ class FlowData(BaseModel):
     dst_port: Optional[int] = None
     protocol: Optional[str] = None
     flow_id: Optional[str] = None
+    timestamp: Optional[str] = None
     Flow_Duration: Any = None
     Total_Fwd_Packets: Any = None
     Total_Backward_Packets: Any = None
@@ -472,7 +479,8 @@ async def predict(
             },
         )
 
-    timestamp = utc_now_iso()
+    from importers import normalize_timestamp
+    timestamp = normalize_timestamp(flow.timestamp) if flow.timestamp else utc_now_iso()
     is_quarantined = flow.ip in agent.blocked_ips
     result["ip"] = flow.ip
     result["timestamp"] = timestamp
@@ -530,7 +538,7 @@ async def predict(
             "rule_id": result.get("rule_id"),
             "rule_signature": result.get("rule_signature"),
             "evidence_ref": f"flow://live/{flow.ip}/{timestamp}",
-            "features": {k: v for k, v in cleaned_flow.items() if k not in {"ip", "dst_ip", "src_port", "dst_port", "protocol", "flow_id"}},
+            "features": {k: v for k, v in cleaned_flow.items() if k not in {"ip", "dst_ip", "src_port", "dst_port", "protocol", "flow_id", "timestamp"}},
             "explanation": result.get("explanation_detail", {}),
             "raw_payload": cleaned_flow,
         },
